@@ -1,0 +1,243 @@
+# Lorem Product Specification
+
+## Summary
+
+Lorem is a native macOS placeholder text generator that lives primarily in the menu bar.
+
+It is designed for designers, developers and anyone who regularly needs temporary copy. The app provides a small set of locally bundled text styles and lets users create or amend their own libraries in the full app.
+
+The product should feel calm, obvious and almost invisible.
+
+## Product statement
+
+Generate and copy useful placeholder text without opening a website, configuring a writing tool or leaving the current workflow.
+
+## Principles
+
+1. One clear purpose
+2. Fast enough to become muscle memory
+3. Entirely local
+4. Native before novel
+5. Minimal options in the menu bar
+6. Editing belongs in the full app
+7. No AI
+
+## Primary experience
+
+The menu bar popover contains:
+
+- Current text style
+- Current amount
+- Copy action
+- Regenerate action
+- Open Lorem action
+
+The app remembers the most recently selected style and amount.
+
+### Style selection
+
+The style menu lists enabled libraries, for example:
+
+- Classic Lorem Ipsum
+- Plain English
+- Corporate
+- Hipster
+- Pirate
+- Bacon
+- Cupcake
+
+The exact bundled set can be refined before release.
+
+### Amount selection
+
+The amount menu is grouped into two sections.
+
+#### Sentences
+
+- 1 sentence
+- 2 sentences
+- 3 sentences
+- 4 sentences
+
+#### Paragraphs
+
+- 1 paragraph
+- 2 paragraphs
+- 3 paragraphs
+- 4 paragraphs
+- 5 paragraphs
+
+There is no custom option, stepper or advanced amount control in v1.
+
+### Copy
+
+Selecting Copy:
+
+1. Generates fresh text using the active style and amount
+2. Writes it to the system clipboard
+3. Stores it as the most recently copied result
+4. Shows subtle native feedback
+
+### Regenerate
+
+Regenerate produces a new variation using the active style and amount. It updates the local preview state but does not need to copy automatically.
+
+### Copy Again
+
+A secondary menu attached to the menu bar item should include:
+
+- Copy Again
+- Open Lorem…
+- Settings…
+- Quit
+
+Copy Again places the exact previous result back on the clipboard without generating new text.
+
+If no result has been copied yet, Copy Again is disabled.
+
+## Main application
+
+The full application is a library manager, not the primary generation surface.
+
+It allows users to:
+
+- View bundled styles
+- Enable or disable styles
+- Create a custom style
+- Duplicate an existing style
+- Rename a custom style
+- Edit custom text content
+- Delete custom styles
+- Import styles
+- Export styles
+
+Bundled styles are read-only. They may be duplicated into editable user styles.
+
+## Suggested main window
+
+Use a standard `NavigationSplitView`.
+
+### Sidebar
+
+- Enabled styles
+- Disabled styles, if useful
+- Bundled and custom indicators
+- Add button
+- Context menu for duplicate, export and delete where applicable
+
+### Detail view
+
+For the selected style:
+
+- Name
+- Optional short description
+- Editable source content for custom styles
+- Read-only preview for bundled styles
+- Enable or disable toggle
+- Duplicate action for bundled styles
+
+Avoid turning the window into a document editor with complex formatting controls.
+
+## Settings
+
+Keep settings minimal:
+
+- Launch at login
+- Show copy confirmation
+- Default style
+- Default amount
+
+Previous selection should generally take precedence after first use.
+
+## Text generation
+
+All generation is local.
+
+A style may use one of two v1 strategies:
+
+1. A collection of complete sentences sampled and combined
+2. A simple vocabulary and template-based generator
+
+The initial implementation should favour complete sentence libraries because they are easier to curate and produce more predictable results.
+
+### Paragraph rules
+
+- Paragraphs contain a variable but bounded number of sentences
+- Suggested default range: 3 to 6 sentences
+- Separate paragraphs with a blank line
+- Avoid immediate sentence repetition within a result where possible
+- Preserve punctuation supplied by the library
+
+## Persistence
+
+Store:
+
+- User preferences in `AppStorage` or `UserDefaults`
+- User-created styles in Application Support
+- Last copied text locally
+- Bundled styles in app resources
+
+Use an atomic write strategy for user-created style files.
+
+## Import and export
+
+Use a simple, documented JSON format.
+
+Recommended extension:
+
+`loremstyle`
+
+The exported file should contain:
+
+- Format version
+- Stable identifier
+- Name
+- Description
+- Sentence collection
+- Optional metadata
+
+Imported files must be validated before being added.
+
+## Accessibility
+
+- Full keyboard navigation
+- VoiceOver labels and hints
+- Sufficient contrast
+- Reduce Motion respected
+- Native focus behaviour
+- No essential information conveyed by colour alone
+
+## Privacy
+
+Lorem:
+
+- Makes no network requests
+- Collects no analytics
+- Contains no account system
+- Does not inspect clipboard contents
+- Writes only generated text to the clipboard when requested
+
+## Distribution
+
+The v1 architecture must remain compatible with Mac App Store sandboxing.
+
+Expected entitlements:
+
+- App Sandbox
+- User-selected file read/write for import and export
+
+No networking entitlement is required.
+
+## Out of scope
+
+- AI generation
+- Cloud sync
+- iOS companion app
+- Clipboard history beyond the single last result
+- Rich text generation
+- Markdown generation
+- Character or word count modes
+- Custom amount controls
+- Browser extensions
+- Team libraries
+- Marketplace

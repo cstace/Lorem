@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "id": "4EC72667-B853-45F7-B397-6CE5851E38A4",
+  "name": "Plain English",
+  "description": "Neutral English placeholder copy for product mock-ups.",
+  "sentences": [
+    "This area contains information that helps people understand what happens next.",
+    "A short description can explain the purpose of this section.",
+    "Relevant details appear here when they become available.",
+    "People can review the information before continuing.",
+    "Clear language makes the interface easier to understand."
+  ]
+}

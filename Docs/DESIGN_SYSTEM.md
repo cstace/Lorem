@@ -1,0 +1,104 @@
+# Design Direction
+
+## Character
+
+Lorem should feel like a small macOS utility rather than a branded creative application.
+
+The visual language should be quiet, familiar and deferential to the current desktop.
+
+## Menu bar popover
+
+Use a compact native layout.
+
+Suggested structure:
+
+```text
+Lorem
+
+Style      Classic Lorem Ipsum  ›
+Amount     3 paragraphs         ›
+
+Copy
+Regenerate
+
+Open Lorem…
+```
+
+The exact arrangement may use standard menu rows rather than a custom card layout if that feels more native in implementation.
+
+## Amount menu
+
+```text
+Sentences
+  1 sentence
+  2 sentences
+  3 sentences
+  4 sentences
+
+Paragraphs
+  1 paragraph
+  2 paragraphs
+  3 paragraphs
+  4 paragraphs
+  5 paragraphs
+```
+
+Use native section headers, separators and checkmarks.
+
+Do not add:
+
+- Custom amounts
+- Sliders
+- Steppers
+- Explanatory footnotes
+- Preview cards inside the menu
+
+## Main window
+
+Use standard macOS window chrome and a `NavigationSplitView`.
+
+The window should feel closer to Notes or Font Book than a bespoke design tool.
+
+Recommended traits:
+
+- Sidebar width around the native default
+- System background materials
+- Standard toolbar
+- Clear selection state
+- Comfortable text editing area
+- No oversized title treatment
+
+## Liquid Glass
+
+Use the system's current materials and toolbar treatments as provided by SwiftUI on macOS 26.
+
+Do not simulate Liquid Glass with custom blur layers or manually painted highlights.
+
+## Typography
+
+Use system type styles.
+
+- Window title: system title treatment
+- Section labels: standard control labels
+- Body copy: system body
+- Secondary metadata: system secondary style
+
+Do not bundle fonts.
+
+## Iconography
+
+Use SF Symbols where a symbol improves recognition.
+
+Possible menu bar symbol directions:
+
+- `text.alignleft`
+- `paragraphsign`
+- `text.quote`
+
+Test at menu bar scale before choosing.
+
+## Motion
+
+Use only platform-default transitions and feedback.
+
+Copy confirmation may briefly replace the Copy label or show a native transient confirmation. Avoid toast systems that feel imported from the web.
