@@ -45,7 +45,14 @@ final class MenuBarController: NSObject {
         // disable items that are perfectly valid.
         menu.autoenablesItems = false
         menu.delegate = self
-        statusItem.menu = menu
+
+        // The menu is deliberately not assigned to the status item. A status
+        // item that owns a menu shows it for every click and never calls the
+        // button's action, which would leave no way to treat a secondary click
+        // differently. It is attached only for the duration of a primary click.
+        statusItem.button?.action = #selector(statusItemClicked)
+        statusItem.button?.target = self
+        statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     }
 
     private func configureStatusItem() {
@@ -57,6 +64,38 @@ final class MenuBarController: NSObject {
         )
         button.image?.isTemplate = true
         button.setAccessibilityLabel("Lorem")
+
+        // The secondary click has no visible affordance, so it is stated here.
+        button.toolTip = "Lorem\nRight-click to copy the previous text again"
+    }
+
+    // MARK: - Status item clicks
+
+    @objc private func statusItemClicked() {
+        guard let event = NSApp.currentEvent else {
+            showMenu()
+            return
+        }
+
+        // Control-click is a secondary click on macOS, so it is honoured too.
+        let isSecondary = event.type == .rightMouseUp
+            || (event.type == .leftMouseUp && event.modifierFlags.contains(.control))
+
+        handleClick(isSecondary: isSecondary)
+    }
+
+    /// Split out from the event handling so the routing can be tested.
+    func handleClick(isSecondary: Bool) {
+        if isSecondary {
+            copyAgain()
+        } else {
+            showMenu()
+        }
+    }
+
+    private func showMenu() {
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
     }
 
     // MARK: - Menu construction
@@ -147,8 +186,16 @@ final class MenuBarController: NSObject {
     }
 
     /// Puts the previous result back, without generating anything new.
+    ///
+    /// Reachable from the menu and from a secondary click on the status item.
     @objc private func copyAgain() {
-        guard let result = model.copyAgain() else { return }
+        guard let result = model.copyAgain() else {
+            // Nothing has been copied yet. Silent for sighted users — there is
+            // no menu open to show feedback in — but announced for VoiceOver so
+            // the secondary click is not a mystery.
+            announce("Nothing has been copied yet")
+            return
+        }
         confirmCopy(of: result, announcement: "Copied the previous text again")
     }
 
@@ -245,5 +292,9 @@ extension MenuBarController: NSMenuDelegate {
 
     func menuDidClose(_ menu: NSMenu) {
         stopPollingModifiers()
+
+        // Detached again so the next secondary click reaches the button action
+        // rather than opening the menu.
+        statusItem.menu = nil
     }
 }

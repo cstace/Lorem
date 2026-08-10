@@ -178,6 +178,50 @@ struct CopyAgainTests {
         #expect(pasteboard.string(forType: .string) == copied)
     }
 
+    // MARK: - Secondary click
+
+    @Test("A secondary click on the status item copies the previous text again")
+    func secondaryClickCopiesAgain() throws {
+        let model = AppModel(styles: [Self.makeStyle()], preferences: Self.makeStore())
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
+
+        let pasteboard = NSPasteboard.general
+        let original = pasteboard.string(forType: .string)
+        defer {
+            pasteboard.clearContents()
+            if let original { pasteboard.setString(original, forType: .string) }
+        }
+
+        let copied = try #require(model.copy()).value
+        pasteboard.clearContents()
+        pasteboard.setString("displaced", forType: .string)
+
+        controller.handleClick(isSecondary: true)
+
+        #expect(pasteboard.string(forType: .string) == copied)
+    }
+
+    @Test("A secondary click before anything is copied does nothing harmful")
+    func secondaryClickBeforeFirstCopy() {
+        let model = AppModel(styles: [Self.makeStyle()], preferences: Self.makeStore())
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
+
+        let pasteboard = NSPasteboard.general
+        let original = pasteboard.string(forType: .string)
+        defer {
+            pasteboard.clearContents()
+            if let original { pasteboard.setString(original, forType: .string) }
+        }
+
+        pasteboard.clearContents()
+        pasteboard.setString("untouched", forType: .string)
+
+        controller.handleClick(isSecondary: true)
+
+        #expect(pasteboard.string(forType: .string) == "untouched", "the clipboard must not be cleared")
+        #expect(model.canCopyAgain == false)
+    }
+
     @Test("Validation keeps Copy Again disabled until there is something to restore")
     func validationTracksAvailability() throws {
         let model = Self.makeModel()
