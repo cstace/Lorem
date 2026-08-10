@@ -281,14 +281,47 @@ struct PreferencesPersistenceTests {
 @Suite("Bundled styles")
 struct StyleRepositoryTests {
 
-    @Test("The app bundle ships the documented styles")
-    func bundledStylesLoad() {
-        let styles = StyleRepository(bundle: Bundle(for: BundleMarker.self)).loadBundledStyles()
+    /// These tests are hosted by Lorem.app, so `Bundle.main` is the real app
+    /// bundle and this exercises the resources the app actually ships.
+    @Test("The app bundle ships the documented styles and they load")
+    func bundledStylesLoad() throws {
+        let styles = StyleRepository().loadBundledStyles()
 
-        // The test bundle has no styles; the app bundle is checked separately by
-        // the running app. This asserts the loader tolerates an empty bundle
-        // rather than crashing.
-        #expect(styles.isEmpty || styles.allSatisfy { $0.origin == .bundled })
+        #expect(styles.count >= 2, "no bundled styles loaded from the app bundle")
+        #expect(styles.allSatisfy { $0.origin == .bundled })
+        #expect(styles.allSatisfy { !$0.sentences.isEmpty })
+        #expect(styles.map(\.name).contains("Classic Lorem Ipsum"))
+        #expect(styles.map(\.name).contains("Plain English"))
+    }
+
+    @Test("A model built from the app bundle has a style selected, so Copy is enabled")
+    func appBundleModelCanCopy() throws {
+        let model = AppModel(
+            preferences: PreferencesStore(
+                defaults: UserDefaults(suiteName: "LoremTests.\(UUID().uuidString)")!
+            )
+        )
+
+        #expect(model.styles.isEmpty == false)
+        #expect(model.selectedStyle != nil, "nothing selected means Copy is disabled in the menu")
+
+        let menu = NSMenu()
+        MenuBuilder.build(
+            into: menu,
+            model: model,
+            target: MenuActionTarget(),
+            actions: MenuBarController.actions()
+        )
+
+        let copyItem = try #require(menu.items.first { $0.title == "Copy" })
+        #expect(copyItem.isEnabled, "Copy is disabled, so clicking it does nothing")
+    }
+
+    /// Empty bundles must degrade rather than crash.
+    @Test("A bundle with no styles yields no styles")
+    func emptyBundleLoadsNothing() {
+        let styles = StyleRepository(bundle: Bundle(for: BundleMarker.self)).loadBundledStyles()
+        #expect(styles.isEmpty)
     }
 }
 

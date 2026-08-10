@@ -108,6 +108,58 @@ struct CopyActionTests {
         }
     }
 
+    /// `perform(_:)` bypasses AppKit's validation. `performActionForItem(at:)`
+    /// is what a click actually goes through, so this is the test that would
+    /// have caught a menu that looks correct but does nothing.
+    @Test("Clicking Copy through the menu itself reaches the pasteboard")
+    func performActionForItemReachesPasteboard() throws {
+        let model = Self.makeModel()
+        model.selectedAmount = .paragraphs(3)
+
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
+        controller.menuNeedsUpdate(controller.menu)
+
+        let index = try #require(controller.menu.items.firstIndex { $0.title == "Copy" })
+
+        try Self.preservingPasteboard {
+            NSPasteboard.general.clearContents()
+            controller.menu.performActionForItem(at: index)
+
+            let copied = try #require(model.lastCopied, "the click did not reach copy()")
+            #expect(NSPasteboard.general.string(forType: .string) == copied.value)
+        }
+    }
+
+    @Test("Automatic item enabling is off, so the model decides what is clickable")
+    func automaticEnablingIsDisabled() {
+        let model = Self.makeModel()
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
+
+        #expect(controller.menu.autoenablesItems == false)
+    }
+
+    @Test("Validation agrees with the model about Copy and Regenerate")
+    func validationMatchesModel() throws {
+        let model = Self.makeModel()
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
+        controller.menuNeedsUpdate(controller.menu)
+
+        let copyItem = try #require(controller.menu.items.first { $0.title == "Copy" })
+        #expect(controller.validateMenuItem(copyItem))
+
+        let emptyModel = AppModel(
+            styles: [],
+            preferences: PreferencesStore(
+                defaults: UserDefaults(suiteName: "LoremTests.\(UUID().uuidString)")!
+            )
+        )
+        let emptyController = MenuBarController(model: emptyModel, openLibrary: {}, openSettings: {})
+        emptyController.menuNeedsUpdate(emptyController.menu)
+
+        let disabledCopy = try #require(emptyController.menu.items.first { $0.title == "Copy" })
+        #expect(emptyController.validateMenuItem(disabledCopy) == false)
+    }
+
     @Test("The menu item's target is retained, since NSMenuItem holds it weakly")
     func menuItemTargetStaysAlive() throws {
         let model = Self.makeModel()

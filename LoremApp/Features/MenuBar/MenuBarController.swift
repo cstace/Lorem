@@ -38,6 +38,12 @@ final class MenuBarController: NSObject {
         super.init()
 
         configureStatusItem()
+
+        // Enablement is decided when the menu is built, from the model. Left on,
+        // AppKit's automatic validation would recompute it by walking the
+        // responder chain, which for a status item menu in an accessory app can
+        // disable items that are perfectly valid.
+        menu.autoenablesItems = false
         menu.delegate = self
         statusItem.menu = menu
     }
@@ -68,8 +74,14 @@ final class MenuBarController: NSObject {
         )
     }
 
+    deinit {
+        Diagnostics.log("MenuBarController deinit — menu item targets are now nil")
+    }
+
     /// Rebuilt on each open so style and amount checkmarks are always current.
     private func rebuildMenu() {
+        Diagnostics.log("menu rebuilt (delegate alive)")
+
         optionRevealedItems = MenuBuilder.build(
             into: menu,
             model: model,
@@ -122,7 +134,14 @@ final class MenuBarController: NSObject {
     }
 
     @objc private func copyText() {
-        guard let result = model.copy() else { return }
+        Diagnostics.log("copyText invoked")
+
+        guard let result = model.copy() else {
+            Diagnostics.log("copy returned nil: styles=\(model.styles.count) selected=\(model.selectedStyle != nil)")
+            return
+        }
+
+        Diagnostics.log("copy produced \(result.value.count) characters")
         confirmCopy(of: result)
     }
 
@@ -182,6 +201,22 @@ final class MenuBarController: NSObject {
                 .priority: NSAccessibilityPriorityLevel.high.rawValue,
             ]
         )
+    }
+}
+
+// MARK: - NSMenuItemValidation
+
+extension MenuBarController: NSMenuItemValidation {
+    /// Belt and braces: if automatic validation is ever switched back on, this
+    /// answers from the same state the menu was built from rather than letting
+    /// the responder chain decide.
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        switch menuItem.action {
+        case #selector(copyText), #selector(regenerate):
+            model.selectedStyle != nil
+        default:
+            true
+        }
     }
 }
 
