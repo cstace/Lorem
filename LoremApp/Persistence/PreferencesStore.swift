@@ -1,0 +1,44 @@
+import Foundation
+
+/// Small typed wrapper over `UserDefaults` for the handful of values Lorem
+/// remembers between launches.
+/// Not `Sendable`: `UserDefaults` is not, and the store is only ever used from
+/// the main actor.
+struct PreferencesStore {
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
+    /// The style chosen last. `nil` before first use, or when the stored style
+    /// no longer exists.
+    var selectedStyleID: UUID? {
+        get {
+            guard let raw = defaults.string(forKey: Constants.PreferenceKey.selectedStyleID) else {
+                return nil
+            }
+            return UUID(uuidString: raw)
+        }
+        nonmutating set {
+            defaults.set(newValue?.uuidString, forKey: Constants.PreferenceKey.selectedStyleID)
+        }
+    }
+
+    /// The amount chosen last. Falls back to a sensible default when nothing is
+    /// stored or the stored value is no longer supported.
+    var selectedAmount: GenerationAmount {
+        get {
+            guard
+                let raw = defaults.string(forKey: Constants.PreferenceKey.selectedAmount),
+                let amount = GenerationAmount(rawValue: raw)
+            else {
+                return .paragraphs(1)
+            }
+            return amount
+        }
+        nonmutating set {
+            defaults.set(newValue.rawValue, forKey: Constants.PreferenceKey.selectedAmount)
+        }
+    }
+}
