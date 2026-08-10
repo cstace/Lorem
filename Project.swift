@@ -30,6 +30,7 @@ let project = Project(
             infoPlist: .extendingDefault(with: [
                 "CFBundleName": "Lorem",
                 "CFBundleDisplayName": "Lorem",
+                "LSApplicationCategoryType": "public.app-category.utilities",
                 // Menu bar first (decision D002): no Dock icon, no window at
                 // launch. The app promotes itself to a regular app only while a
                 // window is open.
@@ -41,12 +42,21 @@ let project = Project(
             // `Bundle.urls(forResourcesWithExtension:subdirectory:)` still works.
             resources: [.folderReference(path: "LoremApp/Resources/Styles")],
             entitlements: "LoremApp/Lorem.entitlements",
-            settings: .settings(base: [
-                "ENABLE_HARDENED_RUNTIME": "YES",
-                "CODE_SIGN_IDENTITY": "-",
-                "CODE_SIGN_STYLE": "Automatic",
-                "COMBINE_HIDPI_IMAGES": "YES",
-            ])
+            settings: .settings(
+                base: [
+                    "ENABLE_HARDENED_RUNTIME": "YES",
+                    "CODE_SIGN_IDENTITY": "-",
+                    "CODE_SIGN_STYLE": "Automatic",
+                    "COMBINE_HIDPI_IMAGES": "YES",
+                ],
+                configurations: [
+                    .debug(name: "Debug"),
+                    // Keeps the debugging entitlement (get-task-allow) out of
+                    // release builds, so the shipped app carries only the
+                    // sandbox entitlement.
+                    .release(name: "Release", settings: ["CODE_SIGN_INJECT_BASE_ENTITLEMENTS": "NO"]),
+                ]
+            )
         ),
         .target(
             name: "LoremTests",
