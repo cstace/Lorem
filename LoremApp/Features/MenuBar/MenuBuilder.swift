@@ -11,6 +11,7 @@ enum MenuBuilder {
         let selectStyle: Selector
         let selectAmount: Selector
         let copy: Selector
+        let copyAgain: Selector
         let regenerate: Selector
         let openLibrary: Selector
         let openSettings: Selector
@@ -46,6 +47,14 @@ enum MenuBuilder {
         regenerateItem.isEnabled = hasStyle
         regenerateItem.toolTip = "Generate a new variation and copy it."
         menu.addItem(regenerateItem)
+
+        // Disabled until something has been copied, so the menu never offers to
+        // restore a result that does not exist.
+        let copyAgainItem = NSMenuItem(title: "Copy Again", action: actions.copyAgain, keyEquivalent: "")
+        copyAgainItem.target = target
+        copyAgainItem.isEnabled = model.canCopyAgain
+        copyAgainItem.toolTip = "Put the previously copied text back on the clipboard."
+        menu.addItem(copyAgainItem)
 
         menu.addItem(.separator())
 

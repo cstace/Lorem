@@ -67,6 +67,7 @@ final class MenuBarController: NSObject {
             selectStyle: #selector(selectStyle(_:)),
             selectAmount: #selector(selectAmount(_:)),
             copy: #selector(copyText),
+            copyAgain: #selector(copyAgain),
             regenerate: #selector(regenerate),
             openLibrary: #selector(openLibraryWindow),
             openSettings: #selector(openSettingsWindow),
@@ -145,6 +146,12 @@ final class MenuBarController: NSObject {
         confirmCopy(of: result)
     }
 
+    /// Puts the previous result back, without generating anything new.
+    @objc private func copyAgain() {
+        guard let result = model.copyAgain() else { return }
+        confirmCopy(of: result, announcement: "Copied the previous text again")
+    }
+
     /// Regenerate produces a new variation and copies it. In a system menu the
     /// menu closes on selection, so an unseen preview update would be a no-op.
     @objc private func regenerate() {
@@ -168,8 +175,11 @@ final class MenuBarController: NSObject {
     /// Briefly swaps the menu bar symbol for a checkmark, and tells VoiceOver.
     /// A symbol swap rather than an animation, so Reduce Motion needs no
     /// special case.
-    private func confirmCopy(of result: GeneratedText) {
-        announce("Copied \(result.amount.displayName) to the clipboard")
+    private func confirmCopy(
+        of result: GeneratedText,
+        announcement: String? = nil
+    ) {
+        announce(announcement ?? "Copied \(result.amount.displayName) to the clipboard")
 
         confirmationTask?.cancel()
         confirmationTask = Task { [weak self] in
@@ -214,6 +224,8 @@ extension MenuBarController: NSMenuItemValidation {
         switch menuItem.action {
         case #selector(copyText), #selector(regenerate):
             model.selectedStyle != nil
+        case #selector(copyAgain):
+            model.canCopyAgain
         default:
             true
         }

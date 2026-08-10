@@ -10,5 +10,6 @@ enum Constants {
     enum PreferenceKey {
         static let selectedStyleID = "selectedStyleID"
         static let selectedAmount = "selectedAmount"
+        static let lastCopied = "lastCopied"
     }
 }

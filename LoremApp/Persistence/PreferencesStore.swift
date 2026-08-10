@@ -25,6 +25,26 @@ struct PreferencesStore {
         }
     }
 
+    /// The most recently copied result, so Copy Again survives a relaunch.
+    ///
+    /// A value that fails to decode is treated as absent rather than throwing:
+    /// the worst case is that Copy Again starts out disabled.
+    var lastCopied: GeneratedText? {
+        get {
+            guard let data = defaults.data(forKey: Constants.PreferenceKey.lastCopied) else {
+                return nil
+            }
+            return try? JSONDecoder().decode(GeneratedText.self, from: data)
+        }
+        nonmutating set {
+            guard let newValue, let data = try? JSONEncoder().encode(newValue) else {
+                defaults.removeObject(forKey: Constants.PreferenceKey.lastCopied)
+                return
+            }
+            defaults.set(data, forKey: Constants.PreferenceKey.lastCopied)
+        }
+    }
+
     /// The amount chosen last. Falls back to a sensible default when nothing is
     /// stored or the stored value is no longer supported.
     var selectedAmount: GenerationAmount {
