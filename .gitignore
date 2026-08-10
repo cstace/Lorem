@@ -26,6 +26,13 @@ xcuserdata/
 .build/
 .swiftpm/
 
+# Tuist (the project is generated from Project.swift)
+*.xcodeproj
+*.xcworkspace
+Derived/
+.tuist-version
+.tuist-bin
+
 # Claude Code session tooling
 dev-tools/
 .claude/settings.local.json

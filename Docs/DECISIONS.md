@@ -55,3 +55,15 @@ Version 1 uses no third-party packages.
 Reason:
 
 The feature set is small and entirely supported by macOS frameworks. This reduces maintenance and review risk.
+
+## D008: Tuist generates the Xcode project
+
+The Xcode project is generated from a `Project.swift` manifest by Tuist. The generated `.xcodeproj` is not committed.
+
+Reason:
+
+Tuist is build-time tooling, not an application dependency. Nothing it provides is linked into or shipped inside the app, so D007 and Mac App Store compatibility are unaffected. A declarative manifest also keeps target settings, entitlements and the deployment target reviewable in a plain text file rather than buried in project metadata.
+
+Consequence:
+
+A checkout requires Tuist installed, and `tuist generate` must be run before the project can be opened or built.
