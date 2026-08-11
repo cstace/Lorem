@@ -114,13 +114,8 @@ final class MenuBarController: NSObject {
         )
     }
 
-    deinit {
-        Diagnostics.log("MenuBarController deinit — menu item targets are now nil")
-    }
-
     /// Rebuilt on each open so style and amount checkmarks are always current.
     private func rebuildMenu() {
-        Diagnostics.log("menu rebuilt (delegate alive)")
 
         optionRevealedItems = MenuBuilder.build(
             into: menu,
@@ -174,14 +169,7 @@ final class MenuBarController: NSObject {
     }
 
     @objc private func copyText() {
-        Diagnostics.log("copyText invoked")
-
-        guard let result = model.copy() else {
-            Diagnostics.log("copy returned nil: styles=\(model.styles.count) selected=\(model.selectedStyle != nil)")
-            return
-        }
-
-        Diagnostics.log("copy produced \(result.value.count) characters")
+        guard let result = model.copy() else { return }
         confirmCopy(of: result)
     }
 

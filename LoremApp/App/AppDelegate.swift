@@ -25,8 +25,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             openSettings: { [weak self] in self?.showSettingsWindow() }
         )
 
-        Diagnostics.log("launched: styles=\(model.styles.count) selected=\(model.selectedStyle != nil)")
-
         observeWindowChanges()
     }
 
