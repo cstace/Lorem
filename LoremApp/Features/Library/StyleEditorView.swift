@@ -1,0 +1,93 @@
+import SwiftUI
+
+/// Edits a custom style.
+///
+/// Sentences are edited as one per line. That keeps the editor a plain text
+/// field rather than a document editor with formatting controls, which the
+/// specification explicitly warns against.
+struct StyleEditorView: View {
+    @Environment(AppModel.self) private var model
+    let style: TextStyle
+
+    @State private var name: String = ""
+    @State private var description: String = ""
+    @State private var sentenceText: String = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Form {
+                Section {
+                    TextField("Name", text: $name)
+                        .onSubmit(commit)
+
+                    TextField("Description", text: $description, prompt: Text("Optional"))
+                        .onSubmit(commit)
+
+                    Toggle("Show in menu bar", isOn: enabledBinding)
+                        .disabled(style.isEnabled && !model.canDisable(style))
+                        .help(
+                            style.isEnabled && !model.canDisable(style)
+                                ? "At least one style must stay enabled."
+                                : "Controls whether this style appears in the menu bar."
+                        )
+                }
+            }
+            .formStyle(.grouped)
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Sentences")
+                    .font(.headline)
+
+                Text("One sentence per line. Blank lines are ignored.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+
+                TextEditor(text: $sentenceText)
+                    .font(.body)
+                    .frame(minHeight: 160)
+                    .accessibilityLabel("Sentences, one per line")
+
+                Text("\(sentences.count) sentences")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .padding()
+        }
+        .onAppear(perform: load)
+        .onChange(of: name) { commit() }
+        .onChange(of: description) { commit() }
+        .onChange(of: sentenceText) { commit() }
+    }
+
+    private var enabledBinding: Binding<Bool> {
+        Binding(
+            get: { style.isEnabled },
+            set: { model.setEnabled($0, for: style) }
+        )
+    }
+
+    /// Non-empty lines, trimmed. Nothing the user typed is discarded silently:
+    /// the text they see is the source, and this is only how it is stored.
+    private var sentences: [String] {
+        sentenceText
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
+    private func load() {
+        name = style.name
+        description = style.description
+        sentenceText = style.sentences.joined(separator: "\n")
+    }
+
+    private func commit() {
+        var updated = style
+        updated.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        updated.description = description
+        updated.sentences = sentences
+        model.update(updated)
+    }
+}

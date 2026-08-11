@@ -58,6 +58,95 @@ final class AppModel {
         styles.first { $0.id == selectedStyleID }
     }
 
+    // MARK: - Library management
+
+    /// Adds a new, empty custom style and returns it, so the UI can select it.
+    @discardableResult
+    func createStyle(named name: String = "Untitled Style") -> TextStyle {
+        let style = TextStyle(
+            id: UUID(),
+            name: uniqueName(from: name),
+            description: "",
+            sentences: [],
+            isEnabled: true,
+            origin: .user
+        )
+        styles.append(style)
+        return style
+    }
+
+    /// Copies a style into an editable one. This is how bundled styles are
+    /// changed: they are read-only themselves (decision D006).
+    @discardableResult
+    func duplicate(_ style: TextStyle) -> TextStyle {
+        var copy = style
+        copy.id = UUID()
+        copy.name = uniqueName(from: "\(style.name) Copy")
+        copy.origin = .user
+        copy.isEnabled = true
+
+        let insertIndex = styles.firstIndex { $0.id == style.id }.map { $0 + 1 } ?? styles.endIndex
+        styles.insert(copy, at: insertIndex)
+        return copy
+    }
+
+    /// Deletes a custom style. Bundled styles cannot be deleted.
+    func delete(_ style: TextStyle) {
+        guard style.isEditable else { return }
+        styles.removeAll { $0.id == style.id }
+
+        if selectedStyleID == style.id {
+            selectedStyleID = enabledStyles.first?.id ?? styles.first?.id
+        }
+    }
+
+    /// Applies edits to a custom style. Ignored for bundled styles, so a
+    /// mistake in the UI cannot quietly change read-only content.
+    func update(_ style: TextStyle) {
+        guard style.isEditable, let index = styles.firstIndex(where: { $0.id == style.id }) else {
+            return
+        }
+        styles[index] = style
+    }
+
+    /// Enables or disables a style.
+    ///
+    /// Refuses to disable the last enabled style: the menu bar must always have
+    /// something to generate from.
+    func setEnabled(_ isEnabled: Bool, for style: TextStyle) {
+        guard let index = styles.firstIndex(where: { $0.id == style.id }) else { return }
+        guard isEnabled || canDisable(style) else { return }
+
+        styles[index].isEnabled = isEnabled
+
+        // Keep the menu bar pointing at something usable.
+        if !isEnabled, selectedStyleID == style.id {
+            selectedStyleID = enabledStyles.first?.id
+        } else if selectedStyleID == nil {
+            selectedStyleID = enabledStyles.first?.id
+        }
+    }
+
+    /// Whether this style may be disabled, i.e. it is not the last one enabled.
+    func canDisable(_ style: TextStyle) -> Bool {
+        guard style.isEnabled else { return true }
+        return enabledStyles.count > 1
+    }
+
+    /// Appends a numeric suffix until the name is unused.
+    private func uniqueName(from name: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let base = trimmed.isEmpty ? "Untitled Style" : trimmed
+
+        var candidate = base
+        var suffix = 2
+        while styles.contains(where: { $0.name == candidate }) {
+            candidate = "\(base) \(suffix)"
+            suffix += 1
+        }
+        return candidate
+    }
+
     /// Whether there is a previous result to put back on the clipboard.
     var canCopyAgain: Bool {
         lastCopied != nil

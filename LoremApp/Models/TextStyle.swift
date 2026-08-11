@@ -5,7 +5,9 @@ import Foundation
 /// Bundled styles ship inside the app and are read-only (decision D006).
 /// User styles are created in the library manager and may be edited freely.
 struct TextStyle: Identifiable, Codable, Hashable, Sendable {
-    let id: UUID
+    /// Not `let`, because duplicating a style has to give the copy its own
+    /// identity.
+    var id: UUID
     var name: String
     var description: String
     var sentences: [String]
