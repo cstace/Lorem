@@ -25,6 +25,21 @@ struct PreferencesStore {
         }
     }
 
+    /// Styles the user has switched off.
+    ///
+    /// Stored as the disabled set rather than the enabled one so that styles
+    /// added later — including bundled styles shipped by an update — are on by
+    /// default.
+    var disabledStyleIDs: Set<UUID> {
+        get {
+            let raw = defaults.stringArray(forKey: Constants.PreferenceKey.disabledStyleIDs) ?? []
+            return Set(raw.compactMap(UUID.init(uuidString:)))
+        }
+        nonmutating set {
+            defaults.set(newValue.map(\.uuidString), forKey: Constants.PreferenceKey.disabledStyleIDs)
+        }
+    }
+
     /// The most recently copied result, so Copy Again survives a relaunch.
     ///
     /// A value that fails to decode is treated as absent rather than throwing:

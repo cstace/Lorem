@@ -36,6 +36,18 @@ let project = Project(
                 // window is open.
                 "LSUIElement": true,
                 "NSHumanReadableCopyright": "Copyright © 2026 Cameron Stace. All rights reserved.",
+                // The .loremstyle format, so exported files are recognised and
+                // the open panel can filter to them.
+                "UTExportedTypeDeclarations": [
+                    [
+                        "UTTypeIdentifier": "com.cameronstace.Lorem.style",
+                        "UTTypeDescription": "Lorem Style",
+                        "UTTypeConformsTo": ["public.json"],
+                        "UTTypeTagSpecification": [
+                            "public.filename-extension": ["loremstyle"],
+                        ],
+                    ],
+                ],
             ]),
             sources: ["LoremApp/**/*.swift"],
             // A folder reference so `Styles/` survives into the built bundle and

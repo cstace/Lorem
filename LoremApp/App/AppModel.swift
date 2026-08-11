@@ -25,12 +25,21 @@ final class AppModel {
         didSet { preferences.selectedAmount = selectedAmount }
     }
 
+    /// Names of style files that could not be read at launch, so the library
+    /// window can say so rather than losing them silently.
+    private(set) var unreadableStyleFiles: [String] = []
+
+    /// The most recent save or delete failure, for the library window to show.
+    private(set) var lastPersistenceError: String?
+
     private let generator: any TextGenerating
     private let clipboard: any ClipboardWriting
     private let preferences: PreferencesStore
+    private let userStyles: UserStyleStore?
 
     init(
         styles: [TextStyle] = StyleRepository().loadBundledStyles(),
+        userStyles: UserStyleStore? = try? UserStyleStore(),
         generator: any TextGenerating = TextGenerator(),
         clipboard: any ClipboardWriting = ClipboardService(),
         preferences: PreferencesStore = PreferencesStore()
@@ -38,7 +47,20 @@ final class AppModel {
         self.generator = generator
         self.clipboard = clipboard
         self.preferences = preferences
-        self.styles = styles
+        self.userStyles = userStyles
+
+        let loaded = userStyles?.load()
+        self.unreadableStyleFiles = loaded?.failedFiles ?? []
+
+        // Bundled styles first, then the user's own, each alphabetical within
+        // its group, so the order is stable between launches.
+        let disabled = preferences.disabledStyleIDs
+        self.styles = (styles + (loaded?.styles ?? [])).map { style in
+            var style = style
+            style.isEnabled = !disabled.contains(style.id)
+            return style
+        }
+
         self.selectedAmount = preferences.selectedAmount
         self.lastCopied = preferences.lastCopied
 
@@ -72,7 +94,27 @@ final class AppModel {
             origin: .user
         )
         styles.append(style)
+        persist(style)
         return style
+    }
+
+    /// Adds a style that came from a `.loremstyle` file.
+    func add(imported style: TextStyle) {
+        styles.append(style)
+        persist(style)
+    }
+
+    /// Writes a custom style to disk. Failures are surfaced rather than
+    /// swallowed, because losing user content silently is not acceptable.
+    private func persist(_ style: TextStyle) {
+        guard style.isEditable else { return }
+
+        do {
+            try userStyles?.save(style)
+            lastPersistenceError = nil
+        } catch {
+            lastPersistenceError = error.localizedDescription
+        }
     }
 
     /// Copies a style into an editable one. This is how bundled styles are
@@ -87,6 +129,7 @@ final class AppModel {
 
         let insertIndex = styles.firstIndex { $0.id == style.id }.map { $0 + 1 } ?? styles.endIndex
         styles.insert(copy, at: insertIndex)
+        persist(copy)
         return copy
     }
 
@@ -94,6 +137,13 @@ final class AppModel {
     func delete(_ style: TextStyle) {
         guard style.isEditable else { return }
         styles.removeAll { $0.id == style.id }
+
+        do {
+            try userStyles?.delete(style)
+            lastPersistenceError = nil
+        } catch {
+            lastPersistenceError = error.localizedDescription
+        }
 
         if selectedStyleID == style.id {
             selectedStyleID = enabledStyles.first?.id ?? styles.first?.id
@@ -107,6 +157,7 @@ final class AppModel {
             return
         }
         styles[index] = style
+        persist(style)
     }
 
     /// Enables or disables a style.
@@ -118,6 +169,14 @@ final class AppModel {
         guard isEnabled || canDisable(style) else { return }
 
         styles[index].isEnabled = isEnabled
+
+        var disabled = preferences.disabledStyleIDs
+        if isEnabled {
+            disabled.remove(style.id)
+        } else {
+            disabled.insert(style.id)
+        }
+        preferences.disabledStyleIDs = disabled
 
         // Keep the menu bar pointing at something usable.
         if !isEnabled, selectedStyleID == style.id {
