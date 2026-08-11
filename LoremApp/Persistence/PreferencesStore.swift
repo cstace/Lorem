@@ -25,6 +25,57 @@ struct PreferencesStore {
         }
     }
 
+    /// Whether copying shows its brief menu bar confirmation. On by default.
+    var showsCopyConfirmation: Bool {
+        get {
+            guard defaults.object(forKey: Constants.PreferenceKey.showsCopyConfirmation) != nil else {
+                return true
+            }
+            return defaults.bool(forKey: Constants.PreferenceKey.showsCopyConfirmation)
+        }
+        nonmutating set {
+            defaults.set(newValue, forKey: Constants.PreferenceKey.showsCopyConfirmation)
+        }
+    }
+
+    /// The style to start from before anything has been chosen.
+    ///
+    /// The specification is explicit that the previous selection takes
+    /// precedence after first use, so this only applies when nothing is stored.
+    var defaultStyleID: UUID? {
+        get {
+            guard let raw = defaults.string(forKey: Constants.PreferenceKey.defaultStyleID) else {
+                return nil
+            }
+            return UUID(uuidString: raw)
+        }
+        nonmutating set {
+            defaults.set(newValue?.uuidString, forKey: Constants.PreferenceKey.defaultStyleID)
+        }
+    }
+
+    /// The amount to start from before anything has been chosen.
+    var defaultAmount: GenerationAmount? {
+        get {
+            guard
+                let raw = defaults.string(forKey: Constants.PreferenceKey.defaultAmount),
+                let amount = GenerationAmount(rawValue: raw)
+            else {
+                return nil
+            }
+            return amount
+        }
+        nonmutating set {
+            defaults.set(newValue?.rawValue, forKey: Constants.PreferenceKey.defaultAmount)
+        }
+    }
+
+    /// Whether the user has ever chosen an amount. Distinguishes "never touched"
+    /// from "deliberately chose the value that happens to be the fallback".
+    var hasChosenAmount: Bool {
+        defaults.string(forKey: Constants.PreferenceKey.selectedAmount) != nil
+    }
+
     /// Styles the user has switched off.
     ///
     /// Stored as the disabled set rather than the enabled one so that styles

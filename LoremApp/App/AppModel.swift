@@ -32,6 +32,22 @@ final class AppModel {
     /// The most recent save or delete failure, for the library window to show.
     private(set) var lastPersistenceError: String?
 
+    /// Settings, exposed so the Settings window can read and write them.
+    var showsCopyConfirmation: Bool {
+        get { preferences.showsCopyConfirmation }
+        set { preferences.showsCopyConfirmation = newValue }
+    }
+
+    var defaultStyleID: UUID? {
+        get { preferences.defaultStyleID }
+        set { preferences.defaultStyleID = newValue }
+    }
+
+    var defaultAmount: GenerationAmount? {
+        get { preferences.defaultAmount }
+        set { preferences.defaultAmount = newValue }
+    }
+
     private let generator: any TextGenerating
     private let clipboard: any ClipboardWriting
     private let preferences: PreferencesStore
@@ -65,13 +81,21 @@ final class AppModel {
             return style
         }
 
-        self.selectedAmount = preferences.selectedAmount
+        // The previous selection wins after first use; the configured default
+        // only fills in before there is one.
+        self.selectedAmount = preferences.hasChosenAmount
+            ? preferences.selectedAmount
+            : (preferences.defaultAmount ?? preferences.selectedAmount)
+
         self.lastCopied = preferences.lastCopied
 
         // A remembered style that no longer exists falls back to the first
         // available one rather than leaving the app with nothing selected.
-        let remembered = preferences.selectedStyleID
-        self.selectedStyleID = styles.contains { $0.id == remembered } ? remembered : styles.first?.id
+        let remembered = preferences.selectedStyleID ?? preferences.defaultStyleID
+        let available = self.styles
+        self.selectedStyleID = available.contains { $0.id == remembered && $0.isEnabled }
+            ? remembered
+            : available.first(where: \.isEnabled)?.id
     }
 
     /// Styles offered in the menu bar. Disabled styles are hidden there but

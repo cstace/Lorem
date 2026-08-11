@@ -21,5 +21,8 @@ enum Constants {
         static let selectedAmount = "selectedAmount"
         static let lastCopied = "lastCopied"
         static let disabledStyleIDs = "disabledStyleIDs"
+        static let showsCopyConfirmation = "showsCopyConfirmation"
+        static let defaultStyleID = "defaultStyleID"
+        static let defaultAmount = "defaultAmount"
     }
 }

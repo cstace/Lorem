@@ -226,7 +226,11 @@ final class MenuBarController: NSObject {
         of result: GeneratedText,
         announcement: String? = nil
     ) {
+        // The announcement is not part of the preference: switching off the
+        // visual confirmation must not take VoiceOver's feedback with it.
         announce(announcement ?? "Copied \(result.amount.displayName) to the clipboard")
+
+        guard model.showsCopyConfirmation else { return }
 
         confirmationTask?.cancel()
         confirmationTask = Task { [weak self] in
