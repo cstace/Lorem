@@ -8,7 +8,9 @@ import SwiftUI
 /// menu bar, and drops back to accessory when the last one closes.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let model = AppModel()
+    /// The store is passed explicitly, since `AppModel` deliberately defaults to
+    /// no persistence.
+    let model = AppModel(userStyles: try? UserStyleStore())
 
     private var menuBarController: MenuBarController?
     private var libraryWindowController: NSWindowController?

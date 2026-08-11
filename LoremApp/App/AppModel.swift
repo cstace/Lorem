@@ -37,9 +37,13 @@ final class AppModel {
     private let preferences: PreferencesStore
     private let userStyles: UserStyleStore?
 
+    /// - Parameter userStyles: where custom styles are stored. Defaults to
+    ///   nothing rather than to the real directory: a caller that forgets to
+    ///   supply one — a test, most likely — should get no persistence at all,
+    ///   not somebody's actual library.
     init(
         styles: [TextStyle] = StyleRepository().loadBundledStyles(),
-        userStyles: UserStyleStore? = try? UserStyleStore(),
+        userStyles: UserStyleStore? = nil,
         generator: any TextGenerating = TextGenerator(),
         clipboard: any ClipboardWriting = ClipboardService(),
         preferences: PreferencesStore = PreferencesStore()
