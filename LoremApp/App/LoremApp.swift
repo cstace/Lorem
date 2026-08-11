@@ -12,5 +12,11 @@ struct LoremApp: App {
         Settings {
             SettingsView()
         }
+        // SwiftUI builds the menu bar itself and replaces anything installed
+        // during launch, so the editing commands have to be declared here. The
+        // style editor is unusable from the keyboard without them.
+        .commands {
+            TextEditingCommands()
+        }
     }
 }

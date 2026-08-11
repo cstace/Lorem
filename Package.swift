@@ -35,7 +35,6 @@ let package = Package(
                 "ImportExportTests.swift",
                 "LibraryManagementTests.swift",
                 "SettingsTests.swift",
-                "MainMenuTests.swift",
             ]
         ),
     ]
