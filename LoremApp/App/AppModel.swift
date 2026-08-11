@@ -74,10 +74,13 @@ final class AppModel {
 
         // Bundled styles first, then the user's own, each alphabetical within
         // its group, so the order is stable between launches.
+        // Either source may disable a style: preferences carry the user's
+        // choice, and a caller may hand over one that is already off. Assigning
+        // from preferences alone would quietly re-enable the latter.
         let disabled = preferences.disabledStyleIDs
         self.styles = (styles + (loaded?.styles ?? [])).map { style in
             var style = style
-            style.isEnabled = !disabled.contains(style.id)
+            style.isEnabled = style.isEnabled && !disabled.contains(style.id)
             return style
         }
 
