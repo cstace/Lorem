@@ -39,6 +39,7 @@ struct StyleEditorView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Sentences")
                     .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
 
                 Text("One sentence per line. Blank lines are ignored.")
                     .font(.callout)
@@ -48,10 +49,12 @@ struct StyleEditorView: View {
                     .font(.body)
                     .frame(minHeight: 160)
                     .accessibilityLabel("Sentences, one per line")
+                    .accessibilityHint("Each line becomes one sentence this style can generate.")
 
-                Text("\(sentences.count) sentences")
+                Text(sentences.count == 1 ? "1 sentence" : "\(sentences.count) sentences")
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                    .accessibilityLabel("This style has \(sentences.count == 1 ? "1 sentence" : "\(sentences.count) sentences")")
             }
             .padding()
         }

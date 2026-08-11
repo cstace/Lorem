@@ -107,6 +107,43 @@ struct LibraryView: View {
         exportDocument = StyleDocument(data: data)
     }
 
+    /// A quiet strip along the bottom, in the manner of a status bar, rather
+    /// than a dialog. These are conditions to know about, not to act on
+    /// immediately, and one unreadable file should not interrupt the work.
+    @ViewBuilder
+    private var statusStrip: some View {
+        if let message = statusMessage {
+            Divider()
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.triangle")
+                    .foregroundStyle(.secondary)
+                Text(message)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Warning. \(message)")
+        }
+    }
+
+    private var statusMessage: String? {
+        if let error = model.lastPersistenceError {
+            return "Couldn’t save changes: \(error)"
+        }
+
+        switch model.unreadableStyleFiles.count {
+        case 0:
+            return nil
+        case 1:
+            return "One style file couldn’t be read. It has been left in place."
+        case let count:
+            return "\(count) style files couldn’t be read. They have been left in place."
+        }
+    }
+
     private var content: some View {
         NavigationSplitView {
             LibrarySidebar(selection: $selection)
@@ -115,6 +152,16 @@ struct LibraryView: View {
             if let style = model.styles.first(where: { $0.id == selection }) {
                 StyleDetailView(style: style)
                     .id(style.id)
+            } else if model.styles.isEmpty {
+                ContentUnavailableView {
+                    Label("No Styles", systemImage: "text.alignleft")
+                } description: {
+                    Text("Create a style to generate placeholder text from.")
+                } actions: {
+                    Button("New Style") {
+                        selection = model.createStyle().id
+                    }
+                }
             } else {
                 ContentUnavailableView(
                     "No Style Selected",
@@ -122,6 +169,9 @@ struct LibraryView: View {
                     description: Text("Choose a style from the sidebar to view or edit it.")
                 )
             }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            statusStrip
         }
         .navigationTitle("Lorem")
         .onAppear {

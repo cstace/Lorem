@@ -17,17 +17,22 @@ struct StyleDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
+    private var sentenceCountLabel: String {
+        style.sentences.count == 1 ? "1 sentence" : "\(style.sentences.count) sentences"
+    }
+
     private var bundledStyle: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(style.name)
                 .font(.title2)
+                .accessibilityAddTraits(.isHeader)
 
             if !style.description.isEmpty {
                 Text(style.description)
                     .foregroundStyle(.secondary)
             }
 
-            Text("\(style.sentences.count) sentences")
+            Text(sentenceCountLabel)
                 .font(.callout)
                 .foregroundStyle(.secondary)
 
@@ -35,13 +40,15 @@ struct StyleDetailView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(style.sentences.enumerated()), id: \.offset) { _, sentence in
+                    ForEach(Array(style.sentences.enumerated()), id: \.offset) { index, sentence in
                         Text(sentence)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityLabel("Sentence \(index + 1) of \(style.sentences.count). \(sentence)")
                     }
                 }
             }
+            .accessibilityLabel("Sentences in \(style.name)")
 
             HStack {
                 Text("Built-in styles can't be edited.")

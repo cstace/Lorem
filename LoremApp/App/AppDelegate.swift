@@ -19,6 +19,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
+        // Installed up front rather than when a window opens, so the standard
+        // editing shortcuts are live the moment one appears.
+        NSApp.mainMenu = MainMenu.make(
+            settingsAction: #selector(showSettingsFromMenu),
+            target: self
+        )
+        NSApp.windowsMenu = NSApp.mainMenu?.items.last?.submenu
+
         menuBarController = MenuBarController(
             model: model,
             openLibrary: { [weak self] in self?.showLibraryWindow() },
@@ -33,6 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The app keeps running with no windows open; the menu bar item is the app.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    @objc private func showSettingsFromMenu() {
+        showSettingsWindow()
     }
 
     // MARK: - Windows
