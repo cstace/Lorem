@@ -13,9 +13,16 @@ struct ImportExportService {
     /// - Parameter existing: styles already in the library, used to resolve
     ///   identifier and name collisions without overwriting anything.
     func importStyle(from url: URL, existing: [TextStyle]) throws -> TextStyle {
+        // Checked before reading, so an enormous file is rejected rather than
+        // pulled into memory first.
+        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+           size > Constants.maximumImportFileSize {
+            throw ImportError.fileTooLarge
+        }
+
         let data: Data
         do {
-            data = try Data(contentsOf: url)
+            data = try Data(contentsOf: url, options: .mappedIfSafe)
         } catch {
             throw ImportError.unreadableFile
         }
@@ -44,12 +51,18 @@ struct ImportExportService {
             throw ImportError.emptyName
         }
 
-        let sentences = file.sentences.filter {
-            !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        }
-        guard !sentences.isEmpty else {
+        guard !file.sentences.isEmpty else {
             throw ImportError.noSentences
         }
+
+        // Docs/DATA_FORMAT.md makes "every sentence contains visible
+        // characters" a condition of validity, and AGENTS.md forbids discarding
+        // user content silently. So a blank sentence rejects the file rather
+        // than being dropped without telling anyone.
+        guard file.sentences.allSatisfy(Self.hasVisibleCharacters) else {
+            throw ImportError.blankSentence
+        }
+        let sentences = file.sentences
 
         // A colliding identifier gets a fresh one, so an import never replaces a
         // style that is already there. The name is kept unless it collides too.
@@ -63,6 +76,18 @@ struct ImportExportService {
             isEnabled: true,
             origin: .user
         )
+    }
+
+    /// Whether a sentence contains anything a reader would actually see.
+    ///
+    /// Trimming whitespace alone is not enough: a line of zero-width spaces or
+    /// format characters is invisible but not whitespace.
+    static func hasVisibleCharacters(_ sentence: String) -> Bool {
+        let invisible = CharacterSet.whitespacesAndNewlines
+            .union(.controlCharacters)
+            .union(CharacterSet(charactersIn: "\u{200B}\u{200C}\u{200D}\u{2060}\u{FEFF}"))
+
+        return sentence.unicodeScalars.contains { !invisible.contains($0) }
     }
 
     private func uniqueName(from name: String, existing: [TextStyle]) -> String {
@@ -114,6 +139,7 @@ extension ImportExportService {
         case unsupportedVersion(Int)
         case emptyName
         case noSentences
+        case blankSentence
 
         var errorDescription: String? {
             switch self {
@@ -129,6 +155,8 @@ extension ImportExportService {
                 "The style has no name."
             case .noSentences:
                 "The style contains no sentences."
+            case .blankSentence:
+                "The style contains a sentence with nothing visible in it."
             }
         }
 
@@ -136,7 +164,7 @@ extension ImportExportService {
             switch self {
             case .unsupportedVersion:
                 "A newer version of Lorem may be able to open it."
-            case .unreadableFile, .fileTooLarge, .malformed, .emptyName, .noSentences:
+            case .unreadableFile, .fileTooLarge, .malformed, .emptyName, .noSentences, .blankSentence:
                 "Check that the file was exported by Lorem and hasn’t been edited."
             }
         }

@@ -49,9 +49,31 @@ struct ImportExportTests {
         #expect(style.isEnabled)
     }
 
-    @Test("Blank sentences in a file are dropped, and the rest import")
-    func blankSentencesDropped() throws {
+    @Test("A blank sentence rejects the file rather than being dropped silently")
+    func blankSentenceRejected() {
         let data = Self.styleFileJSON(sentences: ["Real sentence.", "   ", "Another real one."])
+
+        // Docs/DATA_FORMAT.md makes visible characters a condition of validity,
+        // and AGENTS.md forbids discarding user content without saying so.
+        #expect(throws: ImportExportService.ImportError.blankSentence) {
+            try service.importStyle(from: data, existing: [])
+        }
+    }
+
+    @Test("A sentence of invisible characters counts as blank")
+    func zeroWidthSentenceRejected() {
+        // Real zero-width scalars, not escaped text: a sentence that is present
+        // in the file but invisible to a reader.
+        let data = Self.styleFileJSON(sentences: ["Real sentence.", "\u{200B}\u{FEFF}"])
+
+        #expect(throws: ImportExportService.ImportError.blankSentence) {
+            try service.importStyle(from: data, existing: [])
+        }
+    }
+
+    @Test("Ordinary sentences are kept exactly as written")
+    func sentencesPreservedVerbatim() throws {
+        let data = Self.styleFileJSON(sentences: ["Real sentence.", "Another real one."])
         let style = try service.importStyle(from: data, existing: [])
 
         #expect(style.sentences == ["Real sentence.", "Another real one."])
@@ -82,7 +104,7 @@ struct ImportExportTests {
 
     @Test("A file whose sentences are all blank is rejected")
     func blankSentencesOnlyRejected() {
-        #expect(throws: ImportExportService.ImportError.noSentences) {
+        #expect(throws: ImportExportService.ImportError.blankSentence) {
             try service.importStyle(from: Self.styleFileJSON(sentences: ["  ", " "]), existing: [])
         }
     }

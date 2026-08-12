@@ -84,6 +84,13 @@ struct UserStyleStore {
     /// The write is atomic, so an interrupted or failed save leaves the previous
     /// file intact rather than a half-written one.
     func save(_ style: TextStyle) throws {
+        // Enforced at the boundary as well as by the caller: bundled styles are
+        // immutable (decision D006), and a store that would write one is a
+        // loaded gun regardless of who currently pulls the trigger.
+        guard style.origin == .user else {
+            throw StoreError.bundledStyleNotWritable(name: style.name)
+        }
+
         let file = StyleFile(
             formatVersion: StyleFile.currentFormatVersion,
             id: style.id,
@@ -108,5 +115,20 @@ struct UserStyleStore {
     /// Whether a style already has a file on disk.
     func exists(_ id: UUID) -> Bool {
         fileManager.fileExists(atPath: fileURL(for: id).path)
+    }
+
+    enum StoreError: LocalizedError, Equatable {
+        case bundledStyleNotWritable(name: String)
+
+        var errorDescription: String? {
+            switch self {
+            case .bundledStyleNotWritable(let name):
+                "“\(name)” is a built-in style and can’t be changed."
+            }
+        }
+
+        var recoverySuggestion: String? {
+            "Duplicate it first, then edit the copy."
+        }
     }
 }

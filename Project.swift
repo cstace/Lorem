@@ -27,7 +27,18 @@ let project = Project(
             product: .app,
             bundleId: "com.cameronstace.Lorem",
             deploymentTargets: deploymentTargets,
-            infoPlist: .extendingDefault(with: [
+            // Declared in full rather than extending Tuist's defaults, which
+            // inject NSMainStoryboardFile — a storyboard this app does not have
+            // and never loads.
+            infoPlist: .dictionary([
+                "CFBundleDevelopmentRegion": "en",
+                "CFBundleExecutable": "$(EXECUTABLE_NAME)",
+                "CFBundleIdentifier": "$(PRODUCT_BUNDLE_IDENTIFIER)",
+                "CFBundleInfoDictionaryVersion": "6.0",
+                "CFBundlePackageType": "APPL",
+                "CFBundleShortVersionString": "$(MARKETING_VERSION)",
+                "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
+                "NSPrincipalClass": "NSApplication",
                 "CFBundleName": "Lorem",
                 "CFBundleDisplayName": "Lorem",
                 "LSApplicationCategoryType": "public.app-category.utilities",
