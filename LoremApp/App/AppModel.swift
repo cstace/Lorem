@@ -32,20 +32,23 @@ final class AppModel {
     /// The most recent save or delete failure, for the library window to show.
     private(set) var lastPersistenceError: String?
 
-    /// Settings, exposed so the Settings window can read and write them.
+    // Settings, exposed so the Settings window can read and write them.
+    //
+    // Stored rather than computed forwards to PreferencesStore: @Observable
+    // tracks stored properties only, so a computed forward writes the
+    // preference but publishes nothing, and the control that changed it never
+    // re-renders. The writes happen in didSet instead.
+
     var showsCopyConfirmation: Bool {
-        get { preferences.showsCopyConfirmation }
-        set { preferences.showsCopyConfirmation = newValue }
+        didSet { preferences.showsCopyConfirmation = showsCopyConfirmation }
     }
 
     var defaultStyleID: UUID? {
-        get { preferences.defaultStyleID }
-        set { preferences.defaultStyleID = newValue }
+        didSet { preferences.defaultStyleID = defaultStyleID }
     }
 
     var defaultAmount: GenerationAmount? {
-        get { preferences.defaultAmount }
-        set { preferences.defaultAmount = newValue }
+        didSet { preferences.defaultAmount = defaultAmount }
     }
 
     private let generator: any TextGenerating
@@ -86,6 +89,10 @@ final class AppModel {
 
         // The previous selection wins after first use; the configured default
         // only fills in before there is one.
+        self.showsCopyConfirmation = preferences.showsCopyConfirmation
+        self.defaultStyleID = preferences.defaultStyleID
+        self.defaultAmount = preferences.defaultAmount
+
         self.selectedAmount = preferences.hasChosenAmount
             ? preferences.selectedAmount
             : (preferences.defaultAmount ?? preferences.selectedAmount)

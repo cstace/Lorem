@@ -67,3 +67,43 @@ Tuist is build-time tooling, not an application dependency. Nothing it provides 
 Consequence:
 
 A checkout requires Tuist installed, and `tuist generate` must be run before the project can be opened or built.
+
+## D009: The menu bar is AppKit, not MenuBarExtra
+
+The menu bar item is an `NSStatusItem` with an `NSMenu`, built in `Features/MenuBar`. The rest of the app stays SwiftUI.
+
+Reason:
+
+Settings and Quit are revealed by holding Option, and their keyboard shortcuts work while they are hidden. SwiftUI's `MenuBarExtra` exposes neither the status item nor its menu, so `NSMenuItem.isHidden` and `allowsKeyEquivalentWhenHidden` are unreachable from it. `Docs/IMPLEMENTATION_PLAN.md` anticipates this and sanctions a narrowly scoped `NSStatusItem` coordinator rather than compromising the interaction.
+
+Consequence:
+
+An open menu runs its own event loop, so the Option key is tracked by polling `NSEvent.modifierFlags` from a timer in the common run loop modes. An event monitor does not fire during menu tracking.
+
+## D010: Regenerate copies
+
+Regenerate produces a new variation and puts it on the clipboard, rather than only updating preview state as `SPEC.md` describes.
+
+Reason:
+
+A system menu closes on selection and shows no preview, so a preview-only Regenerate would be an invisible no-op. Copy Again still restores the earlier result, so nothing is lost.
+
+## D011: Secondary click copies again, instead of opening a second menu
+
+Right-clicking or control-clicking the menu bar item puts the previously copied text back on the clipboard immediately. This replaces the secondary menu described in Phase 4 of `Docs/IMPLEMENTATION_PLAN.md`.
+
+Reason:
+
+Every item that menu would have held is already reachable: Copy Again from the primary menu, Settings and Quit from the Option-key reveal. A second menu would have duplicated all four and added no capability, while the direct action is the fastest path to the thing Copy Again exists for.
+
+Consequence:
+
+The action has no visible affordance. Nothing has been copied yet is announced for VoiceOver, and the clipboard is never cleared by a secondary click.
+
+## D012: Settings is hosted by the app delegate
+
+The single Settings window is created by `AppDelegate`, not opened as a SwiftUI `Settings` scene. The scene exists only to satisfy the `App` protocol, and its menu item is replaced.
+
+Reason:
+
+From the menu bar Lorem is an accessory app with no app menu, so there is no menu item to invoke and nothing in the responder chain receives `showSettingsWindow:`. Routing through the scene was tried and does not open anything from that state.
