@@ -20,7 +20,6 @@ enum AmountMenu {
             target: target,
             action: action
         )
-        submenu.addItem(.separator())
         appendSection(
             title: "Paragraphs",
             amounts: GenerationAmount.paragraphOptions,

@@ -14,7 +14,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var menuBarController: MenuBarController?
     private var libraryWindowController: NSWindowController?
-    private var settingsWindowController: NSWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -51,18 +50,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         present(libraryWindowController)
     }
 
+    /// Opens the `Settings` scene declared by the app.
+    ///
+    /// macOS has exactly one settings window per app. Building a second one here
+    /// gave the menu bar item and the app menu's ⌘, two different windows
+    /// showing the same thing.
     private func showSettingsWindow() {
-        if settingsWindowController == nil {
-            let window = makeWindow(
-                title: "Lorem Settings",
-                styleMask: [.titled, .closable],
-                autosaveName: "SettingsWindow",
-                content: SettingsView()
-            )
-            settingsWindowController = NSWindowController(window: window)
-        }
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate()
 
-        present(settingsWindowController)
+        // Performed on the next pass of the run loop: the app menu only exists
+        // once the policy change has taken effect.
+        //
+        // The scene's own menu item is invoked rather than sending its selector
+        // down the responder chain, which silently finds no receiver here.
+        Task { @MainActor in
+            guard let appMenu = NSApp.mainMenu?.items.first?.submenu else { return }
+
+            let selector = Selector(("showSettingsWindow:"))
+            guard let index = appMenu.items.firstIndex(where: { $0.action == selector }) else {
+                return
+            }
+
+            appMenu.performActionForItem(at: index)
+        }
     }
 
     private func makeWindow(

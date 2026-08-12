@@ -242,8 +242,11 @@ final class MenuBarController: NSObject {
     }
 
     private func announce(_ message: String) {
+        // Posted from the status item, not NSApp: VoiceOver drops
+        // announcements from an inactive application object, and an accessory
+        // app has no key window.
         NSAccessibility.post(
-            element: NSApp as Any,
+            element: (statusItem.button as Any?) ?? (NSApp as Any),
             notification: .announcementRequested,
             userInfo: [
                 .announcement: message,
@@ -262,7 +265,7 @@ extension MenuBarController: NSMenuItemValidation {
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
         case #selector(copyText), #selector(regenerate):
-            model.selectedStyle != nil
+            model.canGenerate
         case #selector(copyAgain):
             model.canCopyAgain
         default:

@@ -237,6 +237,16 @@ final class AppModel {
         return candidate
     }
 
+    /// Whether the selected style can actually produce text.
+    ///
+    /// A newly created style has no sentences yet, and generating from it would
+    /// fail. Offering Copy in that state produces a command that does nothing,
+    /// with no explanation — so the command is withheld instead.
+    var canGenerate: Bool {
+        guard let style = selectedStyle else { return false }
+        return style.sentences.contains(where: ImportExportService.hasVisibleCharacters)
+    }
+
     /// Whether there is a previous result to put back on the clipboard.
     var canCopyAgain: Bool {
         lastCopied != nil

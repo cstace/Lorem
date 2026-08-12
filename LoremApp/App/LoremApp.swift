@@ -9,8 +9,11 @@ struct LoremApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
+        // The app's one Settings window. Without the model injected here,
+        // SettingsView traps the moment it is shown.
         Settings {
             SettingsView()
+                .environment(appDelegate.model)
         }
         // SwiftUI builds the menu bar itself and replaces anything installed
         // during launch, so the editing commands have to be declared here. The

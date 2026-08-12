@@ -35,17 +35,18 @@ enum MenuBuilder {
 
         menu.addItem(.separator())
 
-        let hasStyle = model.selectedStyle != nil
+        // A style with nothing usable in it cannot produce text, so the
+        // commands that would generate from it are not offered.
+        let canGenerate = model.canGenerate
 
         let copyItem = NSMenuItem(title: "Copy", action: actions.copy, keyEquivalent: "")
         copyItem.target = target
-        copyItem.isEnabled = hasStyle
+        copyItem.isEnabled = canGenerate
         menu.addItem(copyItem)
 
         let regenerateItem = NSMenuItem(title: "Regenerate", action: actions.regenerate, keyEquivalent: "")
         regenerateItem.target = target
-        regenerateItem.isEnabled = hasStyle
-        regenerateItem.toolTip = "Generate a new variation and copy it."
+        regenerateItem.isEnabled = canGenerate
         menu.addItem(regenerateItem)
 
         // Disabled until something has been copied, so the menu never offers to
@@ -53,7 +54,6 @@ enum MenuBuilder {
         let copyAgainItem = NSMenuItem(title: "Copy Again", action: actions.copyAgain, keyEquivalent: "")
         copyAgainItem.target = target
         copyAgainItem.isEnabled = model.canCopyAgain
-        copyAgainItem.toolTip = "Put the previously copied text back on the clipboard."
         menu.addItem(copyAgainItem)
 
         menu.addItem(.separator())
