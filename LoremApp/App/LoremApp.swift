@@ -9,17 +9,26 @@ struct LoremApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        // The app's one Settings window. Without the model injected here,
-        // SettingsView traps the moment it is shown.
+        // A scene is required, and Settings is the least intrusive one. Its own
+        // menu item is replaced below so this window can never open: the app
+        // delegate hosts the single Settings window, because from the menu bar
+        // Lorem is an accessory app with no app menu to route through.
         Settings {
-            SettingsView()
-                .environment(appDelegate.model)
+            EmptyView()
         }
         // SwiftUI builds the menu bar itself and replaces anything installed
-        // during launch, so the editing commands have to be declared here. The
-        // style editor is unusable from the keyboard without them.
+        // during launch, so commands have to be declared here. Without the
+        // editing commands the style editor cannot be operated from the
+        // keyboard at all.
         .commands {
             TextEditingCommands()
+
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") {
+                    appDelegate.showSettingsWindow()
+                }
+                .keyboardShortcut(",", modifiers: .command)
+            }
         }
     }
 }
