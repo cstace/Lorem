@@ -21,6 +21,10 @@ final class MenuBarController: NSObject {
     /// Shown by a secondary click: Copy Again, Open Lorem, Settings, Quit.
     let secondaryMenu = NSMenu()
 
+    /// The menu currently attached to the status item, or nil when none is.
+    /// Internal so tests can check the attach and detach cycle.
+    var attachedMenu: NSMenu? { statusItem.menu }
+
     /// Items revealed only while the Option key is held.
     private var optionRevealedItems: [NSMenuItem] = []
     private var modifierPollTimer: Timer?
@@ -49,6 +53,10 @@ final class MenuBarController: NSObject {
         menu.autoenablesItems = false
         menu.delegate = self
         secondaryMenu.autoenablesItems = false
+        // Without a delegate, menuDidClose never fires for this menu and the
+        // status item keeps it attached — after which every click, primary or
+        // not, opens the secondary menu and the main one becomes unreachable.
+        secondaryMenu.delegate = self
 
         // The menu is deliberately not assigned to the status item. A status
         // item that owns a menu shows it for every click and never calls the
@@ -289,10 +297,15 @@ extension MenuBarController: NSMenuItemValidation {
 
 extension MenuBarController: NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
+        // The secondary menu is built when the click happens, so only the
+        // primary one is rebuilt here.
+        guard menu === self.menu else { return }
         rebuildMenu()
     }
 
     func menuWillOpen(_ menu: NSMenu) {
+        // Only the primary menu hides items behind the Option key.
+        guard menu === self.menu else { return }
         startPollingModifiers()
     }
 

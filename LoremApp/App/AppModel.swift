@@ -182,6 +182,14 @@ final class AppModel {
         guard style.isEditable else { return }
         styles.removeAll { $0.id == style.id }
 
+        // Forget that it was ever disabled. Without this the identifier lingers
+        // in the disabled set, and re-importing the same style later brings it
+        // back switched off for no reason the user can see.
+        var disabled = preferences.disabledStyleIDs
+        if disabled.remove(style.id) != nil {
+            preferences.disabledStyleIDs = disabled
+        }
+
         do {
             try userStyles?.delete(style)
             lastPersistenceError = nil

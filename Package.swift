@@ -36,6 +36,7 @@ let package = Package(
                 "LibraryManagementTests.swift",
                 "SettingsTests.swift",
                 "OptionRevealTests.swift",
+                "MenuAttachmentTests.swift",
             ]
         ),
     ]

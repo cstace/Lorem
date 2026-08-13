@@ -205,6 +205,40 @@ struct LibraryManagementTests {
         #expect(model.enabledStyles.contains { $0.id == style.id })
     }
 
+    @Test("Deleting a disabled style forgets that it was disabled")
+    func deletingClearsTheDisabledEntry() throws {
+        let store = Self.makeStore()
+        let model = AppModel(
+            styles: [Self.bundled("Keeper"), Self.bundled("Doomed")],
+            clipboard: ClipboardSpy(),
+            preferences: store
+        )
+
+        let doomed = try #require(model.styles.first { $0.name == "Doomed" })
+        var editable = model.duplicate(doomed)
+        model.setEnabled(false, for: editable)
+        #expect(store.disabledStyleIDs.contains(editable.id))
+
+        model.delete(editable)
+
+        #expect(
+            store.disabledStyleIDs.contains(editable.id) == false,
+            "a lingering entry brings the style back disabled if it is ever imported again"
+        )
+
+        // Importing the same style back must arrive enabled, as the file says.
+        editable.isEnabled = true
+        let reimported = AppModel(
+            styles: [Self.bundled("Keeper")],
+            clipboard: ClipboardSpy(),
+            preferences: store
+        )
+        reimported.add(imported: editable)
+
+        let restored = try #require(reimported.styles.first { $0.id == editable.id })
+        #expect(restored.isEnabled, "an imported style should not arrive switched off")
+    }
+
     // MARK: - Menu bar reflects the library
 
     @Test("The menu bar picker shows only enabled styles, and updates after a change")
