@@ -62,15 +62,24 @@ enum MenuBuilder {
         openItem.target = target
         menu.addItem(openItem)
 
-        return appendOptionRevealedItems(to: menu, target: target, actions: actions)
+        return appendOptionRevealedItems(
+            to: menu,
+            target: target,
+            actions: actions,
+            hidesUntilOptionHeld: model.hidesSettingsAndQuit
+        )
     }
 
-    /// Settings and Quit stay out of the way until the Option key is held, but
-    /// their key equivalents work whenever the menu is open.
+    /// Settings and Quit, optionally kept out of the way until Option is held.
+    ///
+    /// Visible by default: an accessory app has no Dock icon, so hiding Quit
+    /// leaves someone who does not know the Option trick no way to quit at all.
+    /// Their key equivalents work either way, hidden or not.
     private static func appendOptionRevealedItems(
         to menu: NSMenu,
         target: AnyObject,
-        actions: Actions
+        actions: Actions,
+        hidesUntilOptionHeld: Bool
     ) -> [NSMenuItem] {
         let separator = NSMenuItem.separator()
         menu.addItem(separator)
@@ -89,6 +98,12 @@ enum MenuBuilder {
             // matches a key event." — NSMenuItem.h
             item.allowsKeyEquivalentWhenHidden = true
             menu.addItem(item)
+        }
+
+        guard hidesUntilOptionHeld else {
+            // Always on show, so nothing needs tracking while the menu is open.
+            setVisible(true, for: [separator, settingsItem, quitItem])
+            return []
         }
 
         let revealed = [separator, settingsItem, quitItem]

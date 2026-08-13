@@ -45,6 +45,14 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle("Hide Settings and Quit unless Option is held", isOn: $model.hidesSettingsAndQuit)
+            } footer: {
+                Text("Their keyboard shortcuts keep working while the menu is open, hidden or not.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 Picker("Default style", selection: $model.defaultStyleID) {
                     Text("First available").tag(UUID?.none)
                     ForEach(model.enabledStyles) { style in

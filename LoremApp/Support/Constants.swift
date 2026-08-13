@@ -24,5 +24,6 @@ enum Constants {
         static let showsCopyConfirmation = "showsCopyConfirmation"
         static let defaultStyleID = "defaultStyleID"
         static let defaultAmount = "defaultAmount"
+        static let hidesSettingsAndQuit = "hidesSettingsAndQuit"
     }
 }

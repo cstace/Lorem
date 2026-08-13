@@ -76,6 +76,17 @@ struct PreferencesStore {
         defaults.string(forKey: Constants.PreferenceKey.selectedAmount) != nil
     }
 
+    /// Whether Settings and Quit are kept out of the menu until Option is held.
+    ///
+    /// Off by default. Lorem has no Dock icon, so a hidden Quit would leave
+    /// someone who does not know the gesture no way to quit the app.
+    var hidesSettingsAndQuit: Bool {
+        get { defaults.bool(forKey: Constants.PreferenceKey.hidesSettingsAndQuit) }
+        nonmutating set {
+            defaults.set(newValue, forKey: Constants.PreferenceKey.hidesSettingsAndQuit)
+        }
+    }
+
     /// Styles the user has switched off.
     ///
     /// Stored as the disabled set rather than the enabled one so that styles

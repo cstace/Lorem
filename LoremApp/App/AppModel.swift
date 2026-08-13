@@ -51,6 +51,11 @@ final class AppModel {
         didSet { preferences.defaultAmount = defaultAmount }
     }
 
+    /// Whether Settings and Quit stay out of the menu until Option is held.
+    var hidesSettingsAndQuit: Bool {
+        didSet { preferences.hidesSettingsAndQuit = hidesSettingsAndQuit }
+    }
+
     private let generator: any TextGenerating
     private let clipboard: any ClipboardWriting
     private let preferences: PreferencesStore
@@ -92,6 +97,7 @@ final class AppModel {
         self.showsCopyConfirmation = preferences.showsCopyConfirmation
         self.defaultStyleID = preferences.defaultStyleID
         self.defaultAmount = preferences.defaultAmount
+        self.hidesSettingsAndQuit = preferences.hidesSettingsAndQuit
 
         self.selectedAmount = preferences.hasChosenAmount
             ? preferences.selectedAmount
