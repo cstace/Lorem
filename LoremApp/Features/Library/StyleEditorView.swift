@@ -13,6 +13,9 @@ struct StyleEditorView: View {
     @State private var description: String = ""
     @State private var sentenceText: String = ""
 
+    /// The debounced save, cancelled and rescheduled as the user types.
+    @State private var pendingCommit: Task<Void, Never>?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Form {
@@ -59,9 +62,14 @@ struct StyleEditorView: View {
             .padding()
         }
         .onAppear(perform: load)
-        .onChange(of: name) { commit() }
-        .onChange(of: description) { commit() }
-        .onChange(of: sentenceText) { commit() }
+        .onChange(of: name) { scheduleCommit() }
+        .onChange(of: description) { scheduleCommit() }
+        .onChange(of: sentenceText) { scheduleCommit() }
+        .onDisappear {
+            // Leaving the editor must not lose the last few characters.
+            pendingCommit?.cancel()
+            commit()
+        }
     }
 
     private var enabledBinding: Binding<Bool> {
@@ -86,11 +94,31 @@ struct StyleEditorView: View {
         sentenceText = style.sentences.joined(separator: "\n")
     }
 
+    /// Waits for a pause in typing before saving.
+    ///
+    /// Committing on every keystroke wrote a file per character, and trimming
+    /// the name on each change fought the user the moment they typed a space.
+    private func scheduleCommit() {
+        pendingCommit?.cancel()
+        pendingCommit = Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            commit()
+        }
+    }
+
     private func commit() {
         var updated = style
         updated.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         updated.description = description
         updated.sentences = sentences
+
+        // A style with an empty name would be unreachable in the sidebar, so the
+        // previous name stands until the field holds something again.
+        if updated.name.isEmpty {
+            updated.name = style.name
+        }
+
         model.update(updated)
     }
 }

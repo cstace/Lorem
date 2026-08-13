@@ -43,9 +43,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 autosaveName: "LibraryWindow",
                 content: LibraryView().environment(model)
             )
-            window.setContentSize(NSSize(width: 720, height: 480))
             window.contentMinSize = NSSize(width: 560, height: 360)
-            libraryWindowController = NSWindowController(window: window)
+
+            // Only sized and centred the first time. After that the window
+            // comes back where and how the user left it.
+            if !window.setFrameUsingName(window.frameAutosaveName) {
+                window.setContentSize(NSSize(width: 720, height: 480))
+                window.center()
+            }
+
+            let controller = NSWindowController(window: window)
+            // The controller owns the autosave name once it has the window;
+            // leaving it unset here clears the window's own, and resizes stop
+            // being remembered.
+            controller.windowFrameAutosaveName = "LibraryWindow"
+            libraryWindowController = controller
         }
 
         present(libraryWindowController)
@@ -66,7 +78,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 autosaveName: "SettingsWindow",
                 content: SettingsView().environment(model)
             )
-            settingsWindowController = NSWindowController(window: window)
+            if !window.setFrameUsingName(window.frameAutosaveName) {
+                window.center()
+            }
+            let controller = NSWindowController(window: window)
+            controller.windowFrameAutosaveName = "SettingsWindow"
+            settingsWindowController = controller
         }
 
         present(settingsWindowController)
@@ -83,7 +100,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.styleMask = styleMask
         window.setFrameAutosaveName(autosaveName)
         window.isReleasedWhenClosed = false
-        window.center()
+        // Position is decided by the caller, which restores the saved frame if
+        // there is one. Centring here would overwrite it.
         return window
     }
 
