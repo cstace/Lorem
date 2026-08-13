@@ -80,25 +80,25 @@ Consequence:
 
 An open menu runs its own event loop, so the Option key is tracked by polling `NSEvent.modifierFlags` from a timer in the common run loop modes. An event monitor does not fire during menu tracking.
 
-## D010: Regenerate copies
+## D010: There is no Regenerate item
 
-Regenerate produces a new variation and puts it on the clipboard, rather than only updating preview state as `SPEC.md` describes.
-
-Reason:
-
-A system menu closes on selection and shows no preview, so a preview-only Regenerate would be an invisible no-op. Copy Again still restores the earlier result, so nothing is lost.
-
-## D011: Secondary click copies again, instead of opening a second menu
-
-Right-clicking or control-clicking the menu bar item puts the previously copied text back on the clipboard immediately. This replaces the secondary menu described in Phase 4 of `Docs/IMPLEMENTATION_PLAN.md`.
+The menu offers Copy, not Copy and Regenerate.
 
 Reason:
 
-Every item that menu would have held is already reachable: Copy Again from the primary menu, Settings and Quit from the Option-key reveal. A second menu would have duplicated all four and added no capability, while the direct action is the fastest path to the thing Copy Again exists for.
+Copy generates fresh text on every press, so pressing it twice already is a regenerate. Regenerate was briefly made to copy as well, since a system menu has no preview for a preview-only command to update — but that left two rows with different verbs and identical behaviour, which misleads anyone who reads "Regenerate" as "make a new one without touching my clipboard".
 
-Consequence:
+Supersedes an earlier version of this decision, in which Regenerate copied.
 
-The action has no visible affordance. Nothing has been copied yet is announced for VoiceOver, and the clipboard is never cleared by a secondary click.
+## D011: Secondary click opens a menu
+
+Right-clicking or control-clicking the menu bar item opens a second menu holding Copy Again, Open Lorem…, Settings… and Quit, as `SPEC.md` describes. Copy Again leads, since it is what the click is mostly for.
+
+Reason:
+
+The direct action this replaces was faster but destructive: it discarded whatever was on the clipboard at that moment, with no undo, from a gesture that could be an accident. On macOS a secondary click offers choices rather than committing one. The menu also gives Quit a discoverable home.
+
+Supersedes an earlier version of this decision, in which a secondary click copied immediately and carried a tooltip in place of an affordance.
 
 ## D012: Settings is hosted by the app delegate
 

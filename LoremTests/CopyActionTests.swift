@@ -85,32 +85,6 @@ struct CopyActionTests {
         }
     }
 
-    @Test("Regenerate also copies, and produces a different result")
-    func regenerateAlsoCopies() throws {
-        let model = Self.makeModel()
-        model.selectedAmount = .paragraphs(2)
-
-        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
-        controller.menuNeedsUpdate(controller.menu)
-
-        let regenerateItem = try #require(controller.menu.items.first { $0.title == "Regenerate" })
-        let action = try #require(regenerateItem.action)
-        let target = try #require(regenerateItem.target as? NSObject)
-
-        try Self.preservingPasteboard {
-            target.perform(action)
-            let first = try #require(model.lastCopied?.value)
-            #expect(NSPasteboard.general.string(forType: .string) == first)
-
-            target.perform(action)
-            let second = try #require(model.lastCopied?.value)
-            #expect(NSPasteboard.general.string(forType: .string) == second)
-        }
-    }
-
-    /// `perform(_:)` bypasses AppKit's validation. `performActionForItem(at:)`
-    /// is what a click actually goes through, so this is the test that would
-    /// have caught a menu that looks correct but does nothing.
     @Test("Clicking Copy through the menu itself reaches the pasteboard")
     func performActionForItemReachesPasteboard() throws {
         let model = Self.makeModel()
@@ -138,7 +112,7 @@ struct CopyActionTests {
         #expect(controller.menu.autoenablesItems == false)
     }
 
-    @Test("Validation agrees with the model about Copy and Regenerate")
+    @Test("Validation agrees with the model about Copy")
     func validationMatchesModel() throws {
         let model = Self.makeModel()
         let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})

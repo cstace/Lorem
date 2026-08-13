@@ -12,7 +12,6 @@ enum MenuBuilder {
         let selectAmount: Selector
         let copy: Selector
         let copyAgain: Selector
-        let regenerate: Selector
         let openLibrary: Selector
         let openSettings: Selector
         let quit: Selector
@@ -35,19 +34,16 @@ enum MenuBuilder {
 
         menu.addItem(.separator())
 
-        // A style with nothing usable in it cannot produce text, so the
-        // commands that would generate from it are not offered.
-        let canGenerate = model.canGenerate
-
+        // A style with nothing usable in it cannot produce text, so the command
+        // that would generate from it is not offered.
+        //
+        // There is no Regenerate item: Copy generates fresh text on every press,
+        // so pressing it twice already is a regenerate. Two rows with different
+        // verbs and identical behaviour would only mislead (decision D010).
         let copyItem = NSMenuItem(title: "Copy", action: actions.copy, keyEquivalent: "")
         copyItem.target = target
-        copyItem.isEnabled = canGenerate
+        copyItem.isEnabled = model.canGenerate
         menu.addItem(copyItem)
-
-        let regenerateItem = NSMenuItem(title: "Regenerate", action: actions.regenerate, keyEquivalent: "")
-        regenerateItem.target = target
-        regenerateItem.isEnabled = canGenerate
-        menu.addItem(regenerateItem)
 
         // Disabled until something has been copied, so the menu never offers to
         // restore a result that does not exist.
@@ -109,6 +105,44 @@ enum MenuBuilder {
         let revealed = [separator, settingsItem, quitItem]
         setVisible(NSEvent.modifierFlags.contains(.option), for: revealed)
         return revealed
+    }
+
+    /// Builds the menu shown by a secondary click, per `SPEC.md`.
+    ///
+    /// Copy Again leads, since it is what the secondary click is mostly for. It
+    /// opens a menu rather than acting directly: a secondary click on macOS
+    /// offers choices, and copying immediately would replace whatever is on the
+    /// clipboard from a click that could have been an accident.
+    static func buildSecondary(
+        into menu: NSMenu,
+        model: AppModel,
+        target: AnyObject,
+        actions: Actions
+    ) {
+        menu.removeAllItems()
+
+        let copyAgainItem = NSMenuItem(title: "Copy Again", action: actions.copyAgain, keyEquivalent: "")
+        copyAgainItem.target = target
+        copyAgainItem.isEnabled = model.canCopyAgain
+        menu.addItem(copyAgainItem)
+
+        menu.addItem(.separator())
+
+        let openItem = NSMenuItem(title: "Open Lorem…", action: actions.openLibrary, keyEquivalent: "")
+        openItem.target = target
+        menu.addItem(openItem)
+
+        let settingsItem = NSMenuItem(title: "Settings…", action: actions.openSettings, keyEquivalent: ",")
+        settingsItem.keyEquivalentModifierMask = [.command]
+        settingsItem.target = target
+        menu.addItem(settingsItem)
+
+        menu.addItem(.separator())
+
+        let quitItem = NSMenuItem(title: "Quit Lorem", action: actions.quit, keyEquivalent: "q")
+        quitItem.keyEquivalentModifierMask = [.command]
+        quitItem.target = target
+        menu.addItem(quitItem)
     }
 
     static func setVisible(_ isVisible: Bool, for items: [NSMenuItem]) {

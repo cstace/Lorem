@@ -72,7 +72,7 @@ struct MenuBarControllerTests {
 
     // MARK: - Structure
 
-    @Test("The menu offers style, amount, copy, regenerate and open")
+    @Test("The menu offers style, amount, copy, copy again and open")
     func menuContainsExpectedItems() {
         let menu = Self.makeMenu(model: Self.makeModel())
         let titles = menu.items.map(\.title)
@@ -80,7 +80,8 @@ struct MenuBarControllerTests {
         #expect(titles.contains { $0.hasPrefix("Style:") })
         #expect(titles.contains { $0.hasPrefix("Amount:") })
         #expect(titles.contains("Copy"))
-        #expect(titles.contains("Regenerate"))
+        #expect(titles.contains("Copy Again"))
+        #expect(titles.contains("Regenerate") == false, "Copy already regenerates (D010)")
         #expect(titles.contains("Open Lorem…"))
     }
 
@@ -133,26 +134,17 @@ struct MenuBarControllerTests {
 
     // MARK: - Option-revealed items
 
-    @Test("Settings and Quit are hidden until the Option key is held")
-    func settingsAndQuitStartHidden() throws {
+    @Test("Settings and Quit are visible by default")
+    func settingsAndQuitVisibleByDefault() throws {
         let menu = Self.makeMenu(model: Self.makeModel())
 
         let settings = try #require(Self.item(titled: "Settings…", in: menu))
         let quit = try #require(Self.item(titled: "Quit Lorem", in: menu))
 
-        #expect(settings.isHidden)
-        #expect(quit.isHidden)
-    }
-
-    @Test("The separator above them is hidden too, so the menu has no trailing rule")
-    func separatorHiddenWithTheItems() throws {
-        let menu = Self.makeMenu(model: Self.makeModel())
-
-        let settingsIndex = try #require(menu.items.firstIndex { $0.title == "Settings…" })
-        let separator = menu.items[settingsIndex - 1]
-
-        #expect(separator.isSeparatorItem)
-        #expect(separator.isHidden)
+        // An app with no Dock icon must offer a visible way out. Hiding them is
+        // opt-in, and covered by OptionRevealTests.
+        #expect(settings.isHidden == false)
+        #expect(quit.isHidden == false)
     }
 
     @Test("Their key equivalents still work while hidden")

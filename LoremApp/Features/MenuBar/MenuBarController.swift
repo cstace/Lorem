@@ -15,8 +15,11 @@ final class MenuBarController: NSObject {
 
     private let statusItem: NSStatusItem
 
-    /// Internal rather than private so tests can inspect the built menu.
+    /// Internal rather than private so tests can inspect the built menus.
     let menu = NSMenu()
+
+    /// Shown by a secondary click: Copy Again, Open Lorem, Settings, Quit.
+    let secondaryMenu = NSMenu()
 
     /// Items revealed only while the Option key is held.
     private var optionRevealedItems: [NSMenuItem] = []
@@ -45,6 +48,7 @@ final class MenuBarController: NSObject {
         // disable items that are perfectly valid.
         menu.autoenablesItems = false
         menu.delegate = self
+        secondaryMenu.autoenablesItems = false
 
         // The menu is deliberately not assigned to the status item. A status
         // item that owns a menu shows it for every click and never calls the
@@ -65,8 +69,6 @@ final class MenuBarController: NSObject {
         button.image?.isTemplate = true
         button.setAccessibilityLabel("Lorem")
 
-        // The secondary click has no visible affordance, so it is stated here.
-        button.toolTip = "Lorem\nRight-click to copy the previous text again"
     }
 
     // MARK: - Status item clicks
@@ -87,13 +89,29 @@ final class MenuBarController: NSObject {
     /// Split out from the event handling so the routing can be tested.
     func handleClick(isSecondary: Bool) {
         if isSecondary {
-            copyAgain()
+            showSecondaryMenu()
         } else {
             showMenu()
         }
     }
 
     private func showMenu() {
+        present(menu)
+    }
+
+    private func showSecondaryMenu() {
+        MenuBuilder.buildSecondary(
+            into: secondaryMenu,
+            model: model,
+            target: self,
+            actions: Self.actions()
+        )
+        present(secondaryMenu)
+    }
+
+    /// Attaches a menu just long enough for the status item to show it, so the
+    /// button keeps its highlight. `menuDidClose` detaches it again.
+    private func present(_ menu: NSMenu) {
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
     }
@@ -107,7 +125,6 @@ final class MenuBarController: NSObject {
             selectAmount: #selector(selectAmount(_:)),
             copy: #selector(copyText),
             copyAgain: #selector(copyAgain),
-            regenerate: #selector(regenerate),
             openLibrary: #selector(openLibraryWindow),
             openSettings: #selector(openSettingsWindow),
             quit: #selector(quit)
@@ -187,12 +204,6 @@ final class MenuBarController: NSObject {
         confirmCopy(of: result, announcement: "Copied the previous text again")
     }
 
-    /// Regenerate produces a new variation and copies it. In a system menu the
-    /// menu closes on selection, so an unseen preview update would be a no-op.
-    @objc private func regenerate() {
-        copyText()
-    }
-
     @objc private func openLibraryWindow() {
         openLibrary()
     }
@@ -264,7 +275,7 @@ extension MenuBarController: NSMenuItemValidation {
     /// the responder chain decide.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
-        case #selector(copyText), #selector(regenerate):
+        case #selector(copyText):
             model.canGenerate
         case #selector(copyAgain):
             model.canCopyAgain

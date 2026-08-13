@@ -180,46 +180,64 @@ struct CopyAgainTests {
 
     // MARK: - Secondary click
 
-    @Test("A secondary click on the status item copies the previous text again")
-    func secondaryClickCopiesAgain() throws {
+    @Test("A secondary click opens a menu rather than copying straight away")
+    func secondaryClickOpensMenu() throws {
         let model = AppModel(styles: [Self.makeStyle()], preferences: Self.makeStore())
         let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
-
-        let pasteboard = NSPasteboard.general
-        let original = pasteboard.string(forType: .string)
-        defer {
-            pasteboard.clearContents()
-            if let original { pasteboard.setString(original, forType: .string) }
-        }
 
         let copied = try #require(model.copy()).value
-        pasteboard.clearContents()
-        pasteboard.setString("displaced", forType: .string)
 
-        controller.handleClick(isSecondary: true)
+        try withPasteboardRestored {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString("untouched", forType: .string)
 
-        #expect(pasteboard.string(forType: .string) == copied)
+            MenuBuilder.buildSecondary(
+                into: controller.secondaryMenu,
+                model: model,
+                target: MenuActionTarget(),
+                actions: MenuBarController.actions()
+            )
+
+            // Building the menu must not copy anything by itself.
+            #expect(NSPasteboard.general.string(forType: .string) == "untouched")
+            #expect(model.lastCopied?.value == copied)
+        }
     }
 
-    @Test("A secondary click before anything is copied does nothing harmful")
-    func secondaryClickBeforeFirstCopy() {
+    @Test("The secondary menu holds exactly what the specification asks for")
+    func secondaryMenuContents() throws {
         let model = AppModel(styles: [Self.makeStyle()], preferences: Self.makeStore())
         let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
 
-        let pasteboard = NSPasteboard.general
-        let original = pasteboard.string(forType: .string)
-        defer {
-            pasteboard.clearContents()
-            if let original { pasteboard.setString(original, forType: .string) }
-        }
+        MenuBuilder.buildSecondary(
+            into: controller.secondaryMenu,
+            model: model,
+            target: MenuActionTarget(),
+            actions: MenuBarController.actions()
+        )
 
-        pasteboard.clearContents()
-        pasteboard.setString("untouched", forType: .string)
+        let titles = controller.secondaryMenu.items
+            .filter { !$0.isSeparatorItem }
+            .map(\.title)
 
-        controller.handleClick(isSecondary: true)
+        #expect(titles == ["Copy Again", "Open Lorem…", "Settings…", "Quit Lorem"])
+        #expect(controller.secondaryMenu.items.first?.title == "Copy Again", "the reason for the click leads")
+    }
 
-        #expect(pasteboard.string(forType: .string) == "untouched", "the clipboard must not be cleared")
-        #expect(model.canCopyAgain == false)
+    @Test("Copy Again is disabled in the secondary menu before anything is copied")
+    func secondaryMenuCopyAgainDisabledInitially() throws {
+        let model = AppModel(styles: [Self.makeStyle()], preferences: Self.makeStore())
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
+
+        MenuBuilder.buildSecondary(
+            into: controller.secondaryMenu,
+            model: model,
+            target: MenuActionTarget(),
+            actions: MenuBarController.actions()
+        )
+
+        let copyAgain = try #require(controller.secondaryMenu.items.first { $0.title == "Copy Again" })
+        #expect(copyAgain.isEnabled == false)
     }
 
     @Test("Validation keeps Copy Again disabled until there is something to restore")
