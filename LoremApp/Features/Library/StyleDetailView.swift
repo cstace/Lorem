@@ -42,6 +42,7 @@ struct StyleDetailView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(style.sentences.enumerated()), id: \.offset) { index, sentence in
                         Text(sentence)
+                            .font(model.previewFont)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel("Sentence \(index + 1) of \(style.sentences.count). \(sentence)")

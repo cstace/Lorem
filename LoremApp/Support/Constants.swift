@@ -25,5 +25,7 @@ enum Constants {
         static let defaultStyleID = "defaultStyleID"
         static let defaultAmount = "defaultAmount"
         static let hidesSettingsAndQuit = "hidesSettingsAndQuit"
+        static let previewTypeface = "previewTypeface"
+        static let previewTextSize = "previewTextSize"
     }
 }

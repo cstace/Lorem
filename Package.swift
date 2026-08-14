@@ -37,6 +37,7 @@ let package = Package(
                 "SettingsTests.swift",
                 "OptionRevealTests.swift",
                 "MenuAttachmentTests.swift",
+                "PreviewFontTests.swift",
             ]
         ),
     ]

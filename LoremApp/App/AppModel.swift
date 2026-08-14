@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 /// The app's shared state: which styles exist, what is selected, and what was
 /// generated or copied last.
@@ -56,6 +57,20 @@ final class AppModel {
         didSet { preferences.hidesSettingsAndQuit = hidesSettingsAndQuit }
     }
 
+    /// How sentences are shown while reading a style. Display only: generated
+    /// text is plain text and carries no font.
+    var previewTypeface: PreviewTypeface {
+        didSet { preferences.previewTypeface = previewTypeface }
+    }
+
+    var previewTextSize: PreviewTextSize {
+        didSet { preferences.previewTextSize = previewTextSize }
+    }
+
+    var previewFont: Font {
+        .preview(previewTypeface, previewTextSize)
+    }
+
     private let generator: any TextGenerating
     private let clipboard: any ClipboardWriting
     private let preferences: PreferencesStore
@@ -98,6 +113,8 @@ final class AppModel {
         self.defaultStyleID = preferences.defaultStyleID
         self.defaultAmount = preferences.defaultAmount
         self.hidesSettingsAndQuit = preferences.hidesSettingsAndQuit
+        self.previewTypeface = preferences.previewTypeface
+        self.previewTextSize = preferences.previewTextSize
 
         self.selectedAmount = preferences.hasChosenAmount
             ? preferences.selectedAmount

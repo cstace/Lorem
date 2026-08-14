@@ -87,6 +87,37 @@ struct PreferencesStore {
         }
     }
 
+    /// How sentences are displayed in the library manager. Display only.
+    var previewTypeface: PreviewTypeface {
+        get {
+            guard
+                let raw = defaults.string(forKey: Constants.PreferenceKey.previewTypeface),
+                let typeface = PreviewTypeface(rawValue: raw)
+            else {
+                return .system
+            }
+            return typeface
+        }
+        nonmutating set {
+            defaults.set(newValue.rawValue, forKey: Constants.PreferenceKey.previewTypeface)
+        }
+    }
+
+    var previewTextSize: PreviewTextSize {
+        get {
+            guard
+                let raw = defaults.string(forKey: Constants.PreferenceKey.previewTextSize),
+                let size = PreviewTextSize(rawValue: raw)
+            else {
+                return .medium
+            }
+            return size
+        }
+        nonmutating set {
+            defaults.set(newValue.rawValue, forKey: Constants.PreferenceKey.previewTextSize)
+        }
+    }
+
     /// Styles the user has switched off.
     ///
     /// Stored as the disabled set rather than the enabled one so that styles

@@ -46,6 +46,10 @@ struct LibraryView: View {
                 Text(importError ?? "")
             }
             .toolbar {
+                ToolbarItem {
+                    previewFontMenu
+                }
+
                 ToolbarItemGroup {
                     Button {
                         isImporting = true
@@ -63,6 +67,31 @@ struct LibraryView: View {
                     .disabled(selection == nil)
                 }
             }
+    }
+
+    /// Controls how sentences are displayed while reading a style. Display
+    /// only — generated text is plain text and carries no font.
+    private var previewFontMenu: some View {
+        @Bindable var model = model
+
+        return Menu {
+            Picker("Typeface", selection: $model.previewTypeface) {
+                ForEach(PreviewTypeface.allCases, id: \.self) { typeface in
+                    Text(typeface.displayName).tag(typeface)
+                }
+            }
+            .pickerStyle(.inline)
+
+            Picker("Size", selection: $model.previewTextSize) {
+                ForEach(PreviewTextSize.allCases, id: \.self) { size in
+                    Text(size.displayName).tag(size)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Label("Preview Font", systemImage: "textformat")
+        }
+        .help("Change how sentences are displayed here")
     }
 
     private func handleImport(_ result: Result<[URL], Error>) {
