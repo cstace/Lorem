@@ -38,15 +38,28 @@ The app remembers the most recently selected style and amount.
 
 The style menu lists enabled libraries, for example:
 
+Present from first launch:
+
 - Classic Lorem Ipsum
 - Plain English
-- Corporate
 - Hipster
-- Pirate
-- Bacon
-- Cupcake
+- Cheese
+- Business Jargon
+- Product Marketing
+- Nature Documentary
+- Estate Agent
 
-The exact bundled set can be refined before release.
+Shipped inside the app but dormant until added from Settings:
+
+- Pirate
+- Wine Tasting Notes
+- Sports Commentary
+- Technical Documentation
+- Legal Boilerplate
+- Long-form Article
+
+Optional styles are revealed, never downloaded. Lorem makes no network requests
+(decision D014).
 
 ### Amount selection
 
@@ -146,8 +159,13 @@ Keep settings minimal:
 - Show copy confirmation
 - Default style
 - Default amount
+- Hide Settings and Quit unless Option is held (off by default, decision D013)
+- Additional styles, to add or remove the optional set (decision D014)
 
 Previous selection should generally take precedence after first use.
+
+The font sentences are previewed in is chosen in the library window rather than
+here, since it belongs to the window it affects (decision D015).
 
 ## Text generation
 

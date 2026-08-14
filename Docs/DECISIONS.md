@@ -107,3 +107,43 @@ The single Settings window is created by `AppDelegate`, not opened as a SwiftUI 
 Reason:
 
 From the menu bar Lorem is an accessory app with no app menu, so there is no menu item to invoke and nothing in the responder chain receives `showSettingsWindow:`. Routing through the scene was tried and does not open anything from that state.
+
+## D013: Quit is visible by default
+
+Settings and Quit appear in the menu bar menu without a modifier. A preference hides them behind the Option key for anyone who prefers a shorter menu, and it persists.
+
+Reason:
+
+They were originally hidden by default. Lorem has no Dock icon, so someone who did not know the gesture had no way to quit the app at all. Apple's own Option-reveal menus add diagnostic extras behind the modifier; they never hide the way out.
+
+Consequence:
+
+The modifier-polling timer only runs when something is actually hidden, so the default configuration has no timer while the menu is open.
+
+## D014: Optional styles ship dormant
+
+Fourteen styles ship inside the app. Eight are present from first launch and six stay out of the library until added from Settings.
+
+Reason:
+
+Every style in the picker lengthens the menu that exists to be fast, which is the same concern behind D003 fixing the amount presets. Shipping the rest dormant keeps the default menu short while putting the others one click away.
+
+Consequence:
+
+"Install" means reveal, not fetch — nothing is downloaded and no network entitlement is needed. An installed optional style is still a bundled style: read-only, duplicable and not deletable (D006). Removing one deletes nothing, and a style disabled before removal returns disabled.
+
+## D015: The preview font is display only
+
+The library window chooses how sentences are displayed: System, Monospaced or Serif at three sizes. It changes nothing about generated text.
+
+Reason:
+
+Generated text reaches the clipboard as plain text and carries no font, so this is about reading libraries comfortably rather than about output. The control lives in the library window rather than Settings because it belongs to the window it affects, and the editor's text area keeps the system font since composing and reading are different jobs.
+
+## D016: The menu bar symbol is the pilcrow
+
+`paragraphsign`, used for the menu bar item and the library's empty states.
+
+Reason:
+
+`Docs/DESIGN_SYSTEM.md` requires the candidates to be compared at menu bar scale before choosing. Five were rendered at 18pt in light and dark; the sheet is in `dev-tools/reference`. The pilcrow is unmistakable at that size and means paragraphs, which is what the amount picker deals in. `text.alignleft`, the original choice, reads as a text-alignment control of the sort the system itself uses.

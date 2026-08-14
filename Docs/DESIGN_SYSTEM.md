@@ -97,6 +97,10 @@ Possible menu bar symbol directions:
 
 Test at menu bar scale before choosing.
 
+Chosen: `paragraphsign`. Five candidates were rendered at 18pt in light and dark
+before deciding; the comparison sheet is in `dev-tools/reference`, and the
+reasoning is recorded as decision D016.
+
 ## Motion
 
 Use only platform-default transitions and feedback.
