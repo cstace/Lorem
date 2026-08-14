@@ -118,6 +118,20 @@ struct PreferencesStore {
         }
     }
 
+    /// Optional styles the user has chosen to install.
+    var installedExtraStyleIDs: Set<UUID> {
+        get {
+            let raw = defaults.stringArray(forKey: Constants.PreferenceKey.installedExtraStyleIDs) ?? []
+            return Set(raw.compactMap(UUID.init(uuidString:)))
+        }
+        nonmutating set {
+            defaults.set(
+                newValue.map(\.uuidString),
+                forKey: Constants.PreferenceKey.installedExtraStyleIDs
+            )
+        }
+    }
+
     /// Styles the user has switched off.
     ///
     /// Stored as the disabled set rather than the enabled one so that styles

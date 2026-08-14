@@ -11,12 +11,24 @@ struct StyleRepository: Sendable {
         self.bundle = bundle
     }
 
+    /// The styles present from the first launch.
+    func loadBundledStyles() -> [TextStyle] {
+        load(in: Constants.bundledStylesDirectory)
+    }
+
+    /// Styles that ship inside the app but stay dormant until installed from
+    /// Settings. They are here rather than downloaded: Lorem makes no network
+    /// requests, so "install" means reveal, not fetch.
+    func loadExtraStyles() -> [TextStyle] {
+        load(in: Constants.extraStylesDirectory)
+    }
+
     /// Bundled styles in stable display order, sorted by name so the menu does
     /// not reorder itself between launches.
-    func loadBundledStyles() -> [TextStyle] {
+    private func load(in subdirectory: String) -> [TextStyle] {
         let urls = bundle.urls(
             forResourcesWithExtension: "json",
-            subdirectory: Constants.bundledStylesDirectory
+            subdirectory: subdirectory
         ) ?? []
 
         let decoder = JSONDecoder()

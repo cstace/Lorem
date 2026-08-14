@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "7B4E0C19-6A25-4D73-91F8-2C56E3A7B048",
+  "name": "Technical Documentation",
+  "description": "API and configuration prose for developer tools.",
+  "sentences": [
+    "Returns an empty collection when no matching records exist.",
+    "This method is safe to call from any thread.",
+    "The value is cached for the lifetime of the session.",
+    "Deprecated in version 3.0 and removed in version 4.0.",
+    "Passing a negative value raises an invalid argument error.",
+    "Configuration is read once at startup and never re-read.",
+    "The operation is idempotent and may be retried safely.",
+    "Callers are responsible for releasing the returned handle.",
+    "Defaults to the system locale when no locale is supplied.",
+    "Throws if the destination already exists and overwrite is false.",
+    "The order of results is not guaranteed between releases.",
+    "Requires read access to the containing directory.",
+    "Both parameters are optional, but at least one must be present.",
+    "See the migration guide for behaviour changed in this release."
+  ]
+}

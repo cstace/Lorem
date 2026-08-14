@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "9A1C6B83-2E47-4058-B7D9-4F0A85C31E62",
+  "name": "Legal Boilerplate",
+  "description": "Small print cadence for terms and footers.",
+  "sentences": [
+    "Nothing in this section shall limit any liability that cannot lawfully be limited.",
+    "These terms constitute the entire agreement between the parties.",
+    "Any failure to enforce a provision shall not constitute a waiver of it.",
+    "The parties agree to the exclusive jurisdiction of the courts named above.",
+    "Where any provision is found unenforceable, the remainder shall continue in force.",
+    "Notice may be given in writing to the address last provided.",
+    "This agreement may be amended only in writing and signed by both parties.",
+    "Neither party shall be liable for delays arising from causes beyond its control.",
+    "Rights granted here are non-exclusive and non-transferable.",
+    "Continued use following any change constitutes acceptance of that change.",
+    "Headings are provided for convenience and have no legal effect.",
+    "The obligations of this clause survive termination of the agreement.",
+    "Charges are exclusive of any tax that may be applicable.",
+    "Each party warrants that it has authority to enter into this agreement."
+  ]
+}

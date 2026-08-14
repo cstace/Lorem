@@ -57,6 +57,9 @@ final class AppModel {
         didSet { preferences.hidesSettingsAndQuit = hidesSettingsAndQuit }
     }
 
+    /// Every optional style the app ships, installed or not.
+    let availableExtraStyles: [TextStyle]
+
     /// Which style the library window has selected.
     ///
     /// Held here rather than in the view so the menu commands can act on it —
@@ -92,6 +95,7 @@ final class AppModel {
     ///   not somebody's actual library.
     init(
         styles: [TextStyle] = StyleRepository().loadBundledStyles(),
+        extraStyles: [TextStyle] = StyleRepository().loadExtraStyles(),
         userStyles: UserStyleStore? = nil,
         generator: any TextGenerating = TextGenerator(),
         clipboard: any ClipboardWriting = ClipboardService(),
@@ -105,13 +109,19 @@ final class AppModel {
         let loaded = userStyles?.load()
         self.unreadableStyleFiles = loaded?.failedFiles ?? []
 
+        // Optional styles are present in the app from the start but only join
+        // the library once installed.
+        self.availableExtraStyles = extraStyles
+        let installed = preferences.installedExtraStyleIDs
+        let installedExtras = extraStyles.filter { installed.contains($0.id) }
+
         // Bundled styles first, then the user's own, each alphabetical within
         // its group, so the order is stable between launches.
         // Either source may disable a style: preferences carry the user's
         // choice, and a caller may hand over one that is already off. Assigning
         // from preferences alone would quietly re-enable the latter.
         let disabled = preferences.disabledStyleIDs
-        self.styles = (styles + (loaded?.styles ?? [])).map { style in
+        self.styles = (styles + installedExtras + (loaded?.styles ?? [])).map { style in
             var style = style
             style.isEnabled = style.isEnabled && !disabled.contains(style.id)
             return style
@@ -149,6 +159,63 @@ final class AppModel {
 
     var selectedStyle: TextStyle? {
         styles.first { $0.id == selectedStyleID }
+    }
+
+    // MARK: - Optional styles
+
+    /// Optional styles not yet in the library.
+    var uninstalledExtraStyles: [TextStyle] {
+        availableExtraStyles.filter { extra in
+            !styles.contains { $0.id == extra.id }
+        }
+    }
+
+    func isInstalled(_ extra: TextStyle) -> Bool {
+        styles.contains { $0.id == extra.id }
+    }
+
+    /// Adds an optional style to the library. It stays a built-in style, so it
+    /// is read-only and can be duplicated like any other (decision D006).
+    func install(_ extra: TextStyle) {
+        guard !isInstalled(extra) else { return }
+
+        var installed = preferences.installedExtraStyleIDs
+        installed.insert(extra.id)
+        preferences.installedExtraStyleIDs = installed
+
+        var style = extra
+        style.isEnabled = !preferences.disabledStyleIDs.contains(extra.id)
+        styles.append(style)
+        styles.sort { lhs, rhs in
+            if lhs.origin != rhs.origin { return lhs.origin == .bundled }
+            return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+        }
+    }
+
+    /// Removes an optional style from the library. Nothing is deleted: the
+    /// style ships with the app and can be installed again.
+    func uninstall(_ extra: TextStyle) {
+        guard isInstalled(extra) else { return }
+
+        var installed = preferences.installedExtraStyleIDs
+        installed.remove(extra.id)
+        preferences.installedExtraStyleIDs = installed
+
+        styles.removeAll { $0.id == extra.id }
+
+        if selectedStyleID == extra.id {
+            selectedStyleID = enabledStyles.first?.id
+        }
+        if librarySelection == extra.id {
+            librarySelection = styles.first?.id
+        }
+    }
+
+    /// Installs every optional style in one go.
+    func installAllExtraStyles() {
+        for extra in uninstalledExtraStyles {
+            install(extra)
+        }
     }
 
     // MARK: - Library management

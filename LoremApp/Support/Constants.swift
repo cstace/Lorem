@@ -7,6 +7,9 @@ enum Constants {
     /// Subdirectory holding bundled style resources inside the app bundle.
     static let bundledStylesDirectory = "Styles"
 
+    /// Optional styles, shipped dormant and installed from Settings.
+    static let extraStylesDirectory = "Styles/Extras"
+
     /// Subdirectory of Application Support holding user-created styles.
     static let userStylesDirectory = "Styles"
 
@@ -27,5 +30,6 @@ enum Constants {
         static let hidesSettingsAndQuit = "hidesSettingsAndQuit"
         static let previewTypeface = "previewTypeface"
         static let previewTextSize = "previewTextSize"
+        static let installedExtraStyleIDs = "installedExtraStyleIDs"
     }
 }

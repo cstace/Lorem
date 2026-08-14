@@ -53,6 +53,42 @@ struct SettingsView: View {
             }
 
             Section {
+                if model.availableExtraStyles.isEmpty {
+                    Text("No additional styles are available.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(model.availableExtraStyles) { extra in
+                        LabeledContent {
+                            if model.isInstalled(extra) {
+                                Button("Remove") { model.uninstall(extra) }
+                            } else {
+                                Button("Add") { model.install(extra) }
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(extra.name)
+                                Text(extra.description)
+                                    .font(.callout)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel(
+                            "\(extra.name). \(extra.description) \(model.isInstalled(extra) ? "Installed" : "Not installed")"
+                        )
+                    }
+
+                    if !model.uninstalledExtraStyles.isEmpty {
+                        Button("Add All") { model.installAllExtraStyles() }
+                    }
+                }
+            } header: {
+                Text("Additional Styles")
+            } footer: {
+                Text("These ship inside Lorem. Adding one puts it in your library; removing it takes it back out and deletes nothing.")
+            }
+
+            Section {
                 Picker("Default style", selection: $model.defaultStyleID) {
                     Text("First available").tag(UUID?.none)
                     ForEach(model.enabledStyles) { style in
