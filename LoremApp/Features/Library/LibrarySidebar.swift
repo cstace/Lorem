@@ -48,8 +48,15 @@ struct LibrarySidebar: View {
         .tag(style.id)
         .accessibilityLabel(accessibilityLabel(for: style))
         .contextMenu {
+            // The same actions as the Style menu, which is where the keyboard
+            // reaches them. This is a shortcut, not the only route.
             Button("Duplicate") {
-                selection = model.duplicate(style).id
+                model.librarySelection = model.duplicate(style).id
+            }
+
+            Button("Export…") {
+                model.librarySelection = style.id
+                model.requestExport()
             }
 
             Button(style.isEnabled ? "Disable" : "Enable") {

@@ -5,7 +5,6 @@ import UniformTypeIdentifiers
 /// the menu bar offers. Generation stays in the menu bar (decision D004).
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
-    @State private var selection: UUID?
 
     @State private var isImporting = false
     @State private var exportDocument: StyleDocument?
@@ -45,6 +44,11 @@ struct LibraryView: View {
             } message: {
                 Text(importError ?? "")
             }
+            .onChange(of: model.exportRequest) { _, request in
+                guard request != nil else { return }
+                exportSelectedStyle()
+                model.clearExportRequest()
+            }
             .toolbar {
                 ToolbarItem {
                     previewFontMenu
@@ -64,7 +68,7 @@ struct LibraryView: View {
                         Label("Export", systemImage: "square.and.arrow.up")
                     }
                     .help("Export the selected style")
-                    .disabled(selection == nil)
+                    .disabled(model.librarySelection == nil)
                 }
             }
     }
@@ -111,7 +115,7 @@ struct LibraryView: View {
             do {
                 let style = try importExport.importStyle(from: url, existing: model.styles)
                 model.add(imported: style)
-                selection = style.id
+                model.librarySelection = style.id
             } catch {
                 importError = [
                     (error as? LocalizedError)?.errorDescription ?? error.localizedDescription,
@@ -126,7 +130,7 @@ struct LibraryView: View {
 
     private func exportSelectedStyle() {
         guard
-            let style = model.styles.first(where: { $0.id == selection }),
+            let style = model.styles.first(where: { $0.id == model.librarySelection }),
             let data = try? importExport.exportData(for: style)
         else {
             return
@@ -174,11 +178,13 @@ struct LibraryView: View {
     }
 
     private var content: some View {
-        NavigationSplitView {
-            LibrarySidebar(selection: $selection)
+        @Bindable var model = model
+
+        return NavigationSplitView {
+            LibrarySidebar(selection: $model.librarySelection)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 320)
         } detail: {
-            if let style = model.styles.first(where: { $0.id == selection }) {
+            if let style = model.styles.first(where: { $0.id == model.librarySelection }) {
                 StyleDetailView(style: style)
                     .id(style.id)
             } else if model.styles.isEmpty {
@@ -188,7 +194,7 @@ struct LibraryView: View {
                     Text("Create a style to generate placeholder text from.")
                 } actions: {
                     Button("New Style") {
-                        selection = model.createStyle().id
+                        model.librarySelection = model.createStyle().id
                     }
                 }
             } else {
@@ -204,8 +210,8 @@ struct LibraryView: View {
         }
         .navigationTitle("Lorem")
         .onAppear {
-            if selection == nil {
-                selection = model.selectedStyleID ?? model.styles.first?.id
+            if model.librarySelection == nil {
+                model.librarySelection = model.selectedStyleID ?? model.styles.first?.id
             }
         }
     }

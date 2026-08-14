@@ -57,6 +57,16 @@ final class AppModel {
         didSet { preferences.hidesSettingsAndQuit = hidesSettingsAndQuit }
     }
 
+    /// Which style the library window has selected.
+    ///
+    /// Held here rather than in the view so the menu commands can act on it —
+    /// menu bar commands are built by the app, not by the window.
+    var librarySelection: UUID?
+
+    /// Set when a menu command asks for an export. The library window watches
+    /// this, runs the save panel, and clears it.
+    var exportRequest: UUID?
+
     /// How sentences are shown while reading a style. Display only: generated
     /// text is plain text and carries no font.
     var previewTypeface: PreviewTypeface {
@@ -283,6 +293,22 @@ final class AppModel {
     var canGenerate: Bool {
         guard let style = selectedStyle else { return false }
         return style.sentences.contains(where: ImportExportService.hasVisibleCharacters)
+    }
+
+    /// The style the library window has selected, if any.
+    var selectedLibraryStyle: TextStyle? {
+        guard let librarySelection else { return nil }
+        return styles.first { $0.id == librarySelection }
+    }
+
+    /// Asks the library window to export the current selection.
+    func requestExport() {
+        guard librarySelection != nil else { return }
+        exportRequest = librarySelection
+    }
+
+    func clearExportRequest() {
+        exportRequest = nil
     }
 
     /// Whether there is a previous result to put back on the clipboard.

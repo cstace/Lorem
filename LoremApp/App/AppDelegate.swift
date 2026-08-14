@@ -97,6 +97,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         present(settingsWindowController)
     }
 
+    // MARK: - Menu commands
+    //
+    // These act on the library window's selection. Each opens the window first
+    // where that makes sense, since a command that silently changed the library
+    // with nothing on screen would be worse than one that shows its work.
+
+    func newStyle() {
+        showLibraryWindow()
+        model.librarySelection = model.createStyle().id
+    }
+
+    func duplicateSelectedStyle() {
+        guard let style = model.selectedLibraryStyle else { return }
+        showLibraryWindow()
+        model.librarySelection = model.duplicate(style).id
+    }
+
+    func deleteSelectedStyle() {
+        guard let style = model.selectedLibraryStyle, style.isEditable else { return }
+        model.delete(style)
+    }
+
+    func toggleSelectedStyleEnabled() {
+        guard let style = model.selectedLibraryStyle else { return }
+        model.setEnabled(!style.isEnabled, for: style)
+    }
+
+    /// A style can always be switched on; switching off is refused for the last
+    /// enabled one, so the menu item is disabled rather than silently ignored.
+    var canToggleSelectedStyle: Bool {
+        guard let style = model.selectedLibraryStyle else { return false }
+        return !style.isEnabled || model.canDisable(style)
+    }
+
     private func makeWindow(
         title: String,
         styleMask: NSWindow.StyleMask,
