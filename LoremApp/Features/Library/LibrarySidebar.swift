@@ -46,6 +46,9 @@ struct LibrarySidebar: View {
             }
         }
         .tag(style.id)
+        // Combined explicitly: without it the row is read as its separate
+        // pieces and the "built-in, disabled" suffix can be dropped.
+        .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel(for: style))
         .contextMenu {
             // The same actions as the Style menu, which is where the keyboard
