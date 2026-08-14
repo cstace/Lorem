@@ -116,12 +116,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func deleteSelectedStyle() {
         guard let style = model.selectedLibraryStyle, style.isEditable else { return }
-        model.delete(style)
+        showLibraryWindow()
+        model.pendingDeletion = style
     }
 
     func toggleSelectedStyleEnabled() {
         guard let style = model.selectedLibraryStyle else { return }
+        showLibraryWindow()
         model.setEnabled(!style.isEnabled, for: style)
+    }
+
+    func importStyles() {
+        showLibraryWindow()
+        model.importRequested = true
+    }
+
+    func exportSelectedStyle() {
+        guard model.selectedLibraryStyle != nil else { return }
+        // The window owns the save panel, so it has to be on screen for the
+        // request to be answered at all.
+        showLibraryWindow()
+        model.requestExport()
     }
 
     /// A style can always be switched on; switching off is refused for the last

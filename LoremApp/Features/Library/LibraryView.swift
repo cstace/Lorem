@@ -44,6 +44,28 @@ struct LibraryView: View {
             } message: {
                 Text(importError ?? "")
             }
+            .onChange(of: model.importRequested) { _, requested in
+                guard requested else { return }
+                isImporting = true
+                model.importRequested = false
+            }
+            .confirmationDialog(
+                "Delete “\(model.pendingDeletion?.name ?? "")”?",
+                isPresented: Binding(
+                    get: { model.pendingDeletion != nil },
+                    set: { if !$0 { model.pendingDeletion = nil } }
+                )
+            ) {
+                Button("Delete", role: .destructive) {
+                    if let style = model.pendingDeletion {
+                        model.delete(style)
+                    }
+                    model.pendingDeletion = nil
+                }
+                Button("Cancel", role: .cancel) { model.pendingDeletion = nil }
+            } message: {
+                Text("This can't be undone. Export it first if you want to keep a copy.")
+            }
             .onChange(of: model.exportRequest) { _, request in
                 guard request != nil else { return }
                 exportSelectedStyle()
@@ -58,14 +80,14 @@ struct LibraryView: View {
                     Button {
                         isImporting = true
                     } label: {
-                        Label("Import", systemImage: "square.and.arrow.down")
+                        Label("Import", systemImage: "arrow.down.doc")
                     }
                     .help("Import a style file")
 
                     Button {
                         exportSelectedStyle()
                     } label: {
-                        Label("Export", systemImage: "square.and.arrow.up")
+                        Label("Export", systemImage: "arrow.up.doc")
                     }
                     .help("Export the selected style")
                     .disabled(model.librarySelection == nil)
@@ -106,6 +128,8 @@ struct LibraryView: View {
             return
         }
 
+        var failures: [String] = []
+
         for url in urls {
             // The panel grants access to the chosen file only, and only while
             // it is being read.
@@ -117,14 +141,15 @@ struct LibraryView: View {
                 model.add(imported: style)
                 model.librarySelection = style.id
             } catch {
-                importError = [
-                    (error as? LocalizedError)?.errorDescription ?? error.localizedDescription,
-                    (error as? LocalizedError)?.recoverySuggestion,
-                ]
-                .compactMap { $0 }
-                .joined(separator: "\n\n")
-                return
+                // Carry on with the rest: one bad file in a selection of ten
+                // must not silently abandon the other nine.
+                let reason = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                failures.append("\(url.lastPathComponent): \(reason)")
             }
+        }
+
+        if !failures.isEmpty {
+            importError = failures.joined(separator: "\n\n")
         }
     }
 

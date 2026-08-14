@@ -70,6 +70,13 @@ final class AppModel {
     /// this, runs the save panel, and clears it.
     var exportRequest: UUID?
 
+    /// Set when a menu command asks to import. The window owns the open panel.
+    var importRequested = false
+
+    /// A style awaiting confirmation before deletion. Deleting is permanent and
+    /// there is no undo, so it is confirmed rather than done silently.
+    var pendingDeletion: TextStyle?
+
     /// How sentences are shown while reading a style. Display only: generated
     /// text is plain text and carries no font.
     var previewTypeface: PreviewTypeface {
@@ -177,6 +184,10 @@ final class AppModel {
     /// Adds an optional style to the library. It stays a built-in style, so it
     /// is read-only and can be duplicated like any other (decision D006).
     func install(_ extra: TextStyle) {
+        // Only styles the app ships. Without this, install is a path that adds
+        // a library entry from outside the vetted set — and one carrying
+        // .bundled would arrive uneditable and undeletable.
+        guard availableExtraStyles.contains(where: { $0.id == extra.id }) else { return }
         guard !isInstalled(extra) else { return }
 
         var installed = preferences.installedExtraStyleIDs

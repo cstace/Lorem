@@ -13,6 +13,7 @@ LoremApp/
     GenerationAmount.swift
     GeneratedText.swift
     StyleFile.swift
+    PreviewFont.swift
   Services/
     TextGenerator.swift
     ClipboardService.swift
@@ -31,13 +32,16 @@ LoremApp/
       LibraryView.swift
       LibrarySidebar.swift
       StyleDetailView.swift
-      StyleEditorView.swift
+      StyleDocument.swift
     Settings/
       SettingsView.swift
   Resources/
     Styles/
       classic-lorem.json
       plain-english.json
+      ... six more present at first launch
+      Extras/
+        ... six optional styles, installed from Settings (D014)
   Support/
     AppError.swift
     Constants.swift
@@ -45,6 +49,7 @@ LoremTests/
   TextGeneratorTests.swift
   UserStyleStoreTests.swift
   ImportExportTests.swift
+  ... and others; see Package.swift for which run headlessly
 ```
 
 ## Application scenes

@@ -20,16 +20,27 @@ struct StyleDetailView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $name)
-                    .onSubmit(commit)
-                    .disabled(!style.isEditable)
+                if style.isEditable {
+                    TextField("Name", text: $name)
+                        .onSubmit(commit)
 
-                TextField("Description", text: $description, prompt: Text("Optional"))
-                    .onSubmit(commit)
-                    .disabled(!style.isEditable)
+                    TextField("Description", text: $description, prompt: Text("Optional"))
+                        .onSubmit(commit)
+                } else {
+                    // A permanently fixed value, not a control that happens to
+                    // be unavailable — so it reads as a value and stays
+                    // selectable, with the same row geometry either way.
+                    LabeledContent("Name", value: style.name)
+                    LabeledContent("Description", value: style.description.isEmpty ? "None" : style.description)
+                }
 
                 Toggle("Show in menu bar", isOn: enabledBinding)
                     .disabled(style.isEnabled && !model.canDisable(style))
+                    .accessibilityHint(
+                        style.isEnabled && !model.canDisable(style)
+                            ? "At least one style must stay enabled."
+                            : ""
+                    )
             } footer: {
                 if style.isEnabled && !model.canDisable(style) {
                     Text("At least one style must stay enabled.")
@@ -37,12 +48,26 @@ struct StyleDetailView: View {
             }
 
             Section {
-                TextEditor(text: $sentenceText)
-                    .disabled(!style.isEditable)
-                    .font(model.previewFont)
-                    .frame(minHeight: 200)
-                    .accessibilityLabel("Sentences, one per line")
-                    .accessibilityHint("Each line becomes one sentence this style can generate.")
+                if style.isEditable {
+                    // Composing keeps the system font: the preview typeface is
+                    // for reading libraries, not for writing them (D015).
+                    TextEditor(text: $sentenceText)
+                        .frame(minHeight: 200)
+                        .scrollContentBackground(.hidden)
+                        .accessibilityLabel("Sentences, one per line")
+                        .accessibilityHint("Each line becomes one sentence this style can generate.")
+                } else {
+                    // Text rows rather than a disabled editor: a disabled view
+                    // cannot become first responder, so its inner scroller is
+                    // unreachable from the keyboard.
+                    ForEach(Array(style.sentences.enumerated()), id: \.offset) { index, sentence in
+                        Text(sentence)
+                            .font(model.previewFont)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityLabel("Sentence \(index + 1) of \(style.sentences.count). \(sentence)")
+                    }
+                }
             } header: {
                 Text("Sentences")
             } footer: {

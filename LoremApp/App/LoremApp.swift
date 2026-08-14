@@ -49,10 +49,15 @@ struct LoremApp: App {
                 .disabled(appDelegate.model.selectedLibraryStyle == nil)
 
                 Button("Export…") {
-                    appDelegate.model.requestExport()
+                    appDelegate.exportSelectedStyle()
                 }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .disabled(appDelegate.model.selectedLibraryStyle == nil)
+
+                Button("Import…") {
+                    appDelegate.importStyles()
+                }
+                .keyboardShortcut("i", modifiers: [.command, .shift])
 
                 Divider()
 
@@ -61,10 +66,14 @@ struct LoremApp: App {
                 }
                 .disabled(!appDelegate.canToggleSelectedStyle)
 
-                Button("Delete") {
+                // No Command-Delete: that is "delete to beginning of line" in
+                // every macOS text view, and a menu key equivalent is dispatched
+                // before the focused field sees it — so editing sentences and
+                // reaching for it would destroy the style instead. The item is
+                // still keyboard reachable through the menu bar itself.
+                Button("Delete", role: .destructive) {
                     appDelegate.deleteSelectedStyle()
                 }
-                .keyboardShortcut(.delete, modifiers: .command)
                 .disabled(appDelegate.model.selectedLibraryStyle?.isEditable != true)
             }
         }

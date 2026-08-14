@@ -147,3 +147,15 @@ Generated text reaches the clipboard as plain text and carries no font, so this 
 Reason:
 
 `Docs/DESIGN_SYSTEM.md` requires the candidates to be compared at menu bar scale before choosing. Five were rendered at 18pt in light and dark; the sheet is in `dev-tools/reference`. The pilcrow is unmistakable at that size and means paragraphs, which is what the amount picker deals in. `text.alignleft`, the original choice, reads as a text-alignment control of the sort the system itself uses.
+
+## D017: One detail layout for both kinds of style
+
+The library's detail pane is a single `Form` — name, description, menu bar visibility, sentences — for built-in and custom styles alike, rather than a read-only presentation and a separate editor.
+
+Reason:
+
+Two layouts meant the window changed shape as the selection moved down the sidebar, which Font Book and System Settings never do. Built-in styles also had no enable control in the detail view at all, reachable only from a context menu that the keyboard could not open.
+
+Consequence:
+
+A built-in style shows values rather than disabled fields, and its sentences are rendered as text rows so the form's own scroll view carries them — a disabled control cannot become first responder, so its inner scroller would be unreachable from the keyboard. The preview typeface applies to those rows and not to the editor, keeping the guarantee in D015 that composing uses the system font.

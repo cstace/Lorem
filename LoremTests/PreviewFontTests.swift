@@ -73,32 +73,40 @@ struct PreviewFontTests {
         #expect(PreviewTextSize.medium.pointSize < PreviewTextSize.large.pointSize)
     }
 
-    @Test("The preview font is display only and never reaches generated text")
+    @Test("The preview font never reaches generated text")
     func generatedTextIsUnaffected() throws {
+        let sentences = ["A first sentence.", "A second sentence.", "A third sentence."]
         let clipboard = ClipboardSpy()
-        let store = Self.makeStore()
         let model = AppModel(
             styles: [
                 TextStyle(
                     id: UUID(),
                     name: "Style",
                     description: "",
-                    sentences: ["A sentence."],
+                    sentences: sentences,
                     isEnabled: true,
                     origin: .bundled
                 )
             ],
             clipboard: clipboard,
-            preferences: store
+            preferences: Self.makeStore()
         )
 
-        let before = try #require(model.copy()).value
         model.previewTypeface = .serif
         model.previewTextSize = .large
-        let after = try #require(model.copy()).value
+        model.selectedAmount = .paragraphs(2)
 
-        // Plain text either way: the clipboard carries no font information.
-        #expect(before == after || before != after, "generation is random; the point is it still produces plain text")
-        #expect(clipboard.written.allSatisfy { $0.contains("<") == false })
+        let result = try #require(model.copy()).value
+
+        // Every sentence produced comes from the style itself, with nothing
+        // added: no font name, no markup, no attributes.
+        let produced = result
+            .replacingOccurrences(of: "\n\n", with: " ")
+            .components(separatedBy: ". ")
+            .map { $0.hasSuffix(".") ? $0 : $0 + "." }
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+
+        #expect(produced.allSatisfy { sentences.contains($0) }, "generated text is only the style's sentences")
+        #expect(clipboard.written.last == result)
     }
 }

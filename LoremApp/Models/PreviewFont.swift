@@ -39,8 +39,8 @@ enum PreviewTextSize: String, CaseIterable, Sendable {
         }
     }
 
-    /// Sized against the system body text rather than fixed points, so the
-    /// choice still respects the user's text settings.
+    /// Fixed point sizes, chosen to bracket the system body size rather than
+    /// to be typographically precise: the useful question here is legibility.
     var pointSize: CGFloat {
         switch self {
         case .small: 11

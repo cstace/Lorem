@@ -156,4 +156,14 @@ struct ExtraStylesTests {
         let reinstalled = try #require(model.styles.first { $0.id == pirate.id })
         #expect(reinstalled.isEnabled == false, "the user's choice about it should not be forgotten")
     }
+
+    @Test("Installing a style the app does not ship is refused")
+    func installRejectsUnknownStyle() {
+        let model = Self.makeModel()
+        let stranger = Self.style("Not From Here")
+
+        model.install(stranger)
+
+        #expect(model.styles.contains { $0.id == stranger.id } == false)
+    }
 }

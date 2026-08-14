@@ -61,8 +61,10 @@ struct SettingsView: View {
                         LabeledContent {
                             if model.isInstalled(extra) {
                                 Button("Remove") { model.uninstall(extra) }
+                                    .accessibilityLabel("Remove \(extra.name)")
                             } else {
                                 Button("Add") { model.install(extra) }
+                                    .accessibilityLabel("Add \(extra.name)")
                             }
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
@@ -72,10 +74,7 @@ struct SettingsView: View {
                                     .foregroundStyle(.secondary)
                             }
                         }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel(
-                            "\(extra.name). \(extra.description) \(model.isInstalled(extra) ? "Installed" : "Not installed")"
-                        )
+                        .accessibilityElement(children: .contain)
                     }
 
                     if !model.uninstalledExtraStyles.isEmpty {
