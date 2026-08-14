@@ -154,7 +154,7 @@ struct LibraryView: View {
                     .id(style.id)
             } else if model.styles.isEmpty {
                 ContentUnavailableView {
-                    Label("No Styles", systemImage: "text.alignleft")
+                    Label("No Styles", systemImage: "paragraphsign")
                 } description: {
                     Text("Create a style to generate placeholder text from.")
                 } actions: {
@@ -165,7 +165,7 @@ struct LibraryView: View {
             } else {
                 ContentUnavailableView(
                     "No Style Selected",
-                    systemImage: "text.alignleft",
+                    systemImage: "paragraphsign",
                     description: Text("Choose a style from the sidebar to view or edit it.")
                 )
             }

@@ -45,6 +45,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             )
             window.contentMinSize = NSSize(width: 560, height: 360)
 
+            // Lets the sidebar run the full height of the window with the
+            // toolbar floating over it, the way Notes and Font Book look.
+            // Without this the split view starts below the title bar and the
+            // sidebar reads as a panel dropped into the window.
+            window.styleMask.insert(.fullSizeContentView)
+            window.toolbarStyle = .unified
+            window.titlebarAppearsTransparent = false
+
             // Only sized and centred the first time. After that the window
             // comes back where and how the user left it.
             if !window.setFrameUsingName(window.frameAutosaveName) {
