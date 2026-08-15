@@ -29,10 +29,6 @@ struct StyleDetailView: View {
             content
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        // The colourway themes the whole reading surface, the way Safari Reader
-        // does. Painting it on a block inside the pane left two nested
-        // background systems and a slab floating in the window.
-        .background(model.previewTheme.background)
         .onAppear(perform: load)
         .onChange(of: style.id) { load() }
         .onChange(of: sentenceText) { scheduleCommit() }
@@ -47,7 +43,6 @@ struct StyleDetailView: View {
             Text(style.name)
                 // DESIGN_SYSTEM.md rules out an oversized title treatment.
                 .font(.title3)
-                .foregroundStyle(model.previewTheme.foreground ?? .primary)
                 .accessibilityAddTraits(.isHeader)
 
             if !style.description.isEmpty {
@@ -82,7 +77,6 @@ struct StyleDetailView: View {
                     ForEach(Array(style.sentences.enumerated()), id: \.offset) { _, sentence in
                         Text(sentence)
                             .font(model.previewFont)
-                            .foregroundStyle(model.previewTheme.foreground ?? .primary)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }

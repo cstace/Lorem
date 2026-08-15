@@ -87,9 +87,6 @@ final class AppModel {
         didSet { preferences.previewTextSize = previewTextSize }
     }
 
-    var previewTheme: PreviewTheme {
-        didSet { preferences.previewTheme = previewTheme }
-    }
 
     var previewFont: Font {
         previewTypeface.font(size: previewTextSize.pointSize)
@@ -146,7 +143,6 @@ final class AppModel {
         self.hidesSettingsAndQuit = preferences.hidesSettingsAndQuit
         self.previewTypeface = preferences.previewTypeface
         self.previewTextSize = preferences.previewTextSize
-        self.previewTheme = preferences.previewTheme
 
         self.selectedAmount = preferences.hasChosenAmount
             ? preferences.selectedAmount

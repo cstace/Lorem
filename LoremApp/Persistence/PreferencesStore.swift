@@ -92,10 +92,9 @@ struct PreferencesStore {
         get {
             guard
                 let raw = defaults.string(forKey: Constants.PreferenceKey.previewTypeface),
-                let typeface = PreviewTypeface(rawValue: raw),
-                typeface.isAvailable
+                let typeface = PreviewTypeface(rawValue: raw)
             else {
-                return .system
+                return .sans
             }
             return typeface
         }
@@ -116,22 +115,6 @@ struct PreferencesStore {
         }
         nonmutating set {
             defaults.set(newValue.rawValue, forKey: Constants.PreferenceKey.previewTextSize)
-        }
-    }
-
-    /// The colourway sentences are read against.
-    var previewTheme: PreviewTheme {
-        get {
-            guard
-                let raw = defaults.string(forKey: Constants.PreferenceKey.previewTheme),
-                let theme = PreviewTheme(rawValue: raw)
-            else {
-                return .automatic
-            }
-            return theme
-        }
-        nonmutating set {
-            defaults.set(newValue.rawValue, forKey: Constants.PreferenceKey.previewTheme)
         }
     }
 

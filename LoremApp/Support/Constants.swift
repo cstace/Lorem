@@ -30,7 +30,6 @@ enum Constants {
         static let hidesSettingsAndQuit = "hidesSettingsAndQuit"
         static let previewTypeface = "previewTypeface"
         static let previewTextSize = "previewTextSize"
-        static let previewTheme = "previewTheme"
         static let installedExtraStyleIDs = "installedExtraStyleIDs"
     }
 }
