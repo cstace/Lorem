@@ -156,14 +156,18 @@ Reason:
 
 `Docs/DESIGN_SYSTEM.md` requires the candidates to be compared at menu bar scale before choosing. Five were rendered at 18pt in light and dark; the sheet is in `dev-tools/reference`. The pilcrow is unmistakable at that size and means paragraphs, which is what the amount picker deals in. `text.alignleft`, the original choice, reads as a text-alignment control of the sort the system itself uses.
 
-## D017: One detail layout for both kinds of style
+## D017: The detail pane is content; metadata lives in an inspector
 
-The library's detail pane is a single `Form` — name, description, menu bar visibility, sentences — for built-in and custom styles alike, rather than a read-only presentation and a separate editor.
+The library window is a source list, a content pane and an inspector. The pane holds only the style's name, description and sentences; name, description, menu bar visibility, kind and count live in an inspector behind the toolbar toggle.
 
 Reason:
 
 Two layouts meant the window changed shape as the selection moved down the sidebar, which Font Book and System Settings never do. Built-in styles also had no enable control in the detail view at all, reachable only from a context menu that the keyboard could not open.
 
+An earlier version of this decision put all of it in one grouped `Form`. That was wrong in a way worth recording: a grouped form is the idiom of System Settings and of inspectors, and using it as the primary content pane of a source-list window mixed two idioms that never meet in a shipping Apple app. The window read as a settings sheet with prose in it, and it led with a preference rather than with the thing the style is.
+
+Font Book solves the identical problem — a list of items and a specimen to display — the same way: the specimen fills the pane, rendering options sit in the toolbar, and the item's details are behind the inspector.
+
 Consequence:
 
-A built-in style shows values rather than disabled fields, and its sentences are rendered as text rows so the form's own scroll view carries them — a disabled control cannot become first responder, so its inner scroller would be unreachable from the keyboard. The preview typeface applies to those rows and not to the editor, keeping the guarantee in D015 that composing uses the system font.
+Geometry is identical for built-in and custom styles, so the window does not change shape as the selection moves; only editability differs. The colourway themes the whole pane rather than a block inside it, as Safari Reader does. The toolbar carries only what belongs to the window — New Style, the preview menu and the inspector toggle — since Import, Export and Duplicate are menu commands with shortcuts. The sidebar sections by kind rather than by enabled state, because sectioning by state makes a row jump the moment its toggle flips.

@@ -1,8 +1,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The library manager: a standard two-column window for managing the styles
-/// the menu bar offers. Generation stays in the menu bar (decision D004).
+/// The library manager: a source-list window for managing the styles the menu
+/// bar offers. Generation stays in the menu bar (decision D004).
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
 
@@ -10,6 +10,8 @@ struct LibraryView: View {
     @State private var exportDocument: StyleDocument?
     @State private var exportFilename = ""
     @State private var importError: String?
+    @State private var searchText = ""
+    @State private var showsInspector = true
 
     private let importExport = ImportExportService()
 
@@ -17,7 +19,7 @@ struct LibraryView: View {
         content
             .fileImporter(
                 isPresented: $isImporting,
-                allowedContentTypes: [.loremStyle, .json],
+                allowedContentTypes: [.loremStyle],
                 allowsMultipleSelection: true
             ) { result in
                 handleImport(result)
@@ -44,11 +46,6 @@ struct LibraryView: View {
             } message: {
                 Text(importError ?? "")
             }
-            .onChange(of: model.importRequested) { _, requested in
-                guard requested else { return }
-                isImporting = true
-                model.importRequested = false
-            }
             .confirmationDialog(
                 "Delete “\(model.pendingDeletion?.name ?? "")”?",
                 isPresented: Binding(
@@ -64,39 +61,99 @@ struct LibraryView: View {
                 }
                 Button("Cancel", role: .cancel) { model.pendingDeletion = nil }
             } message: {
-                Text("This can't be undone. Export it first if you want to keep a copy.")
+                Text("This can’t be undone. Export it first if you want to keep a copy.")
+            }
+            .onChange(of: model.importRequested) { _, requested in
+                guard requested else { return }
+                isImporting = true
+                model.importRequested = false
             }
             .onChange(of: model.exportRequest) { _, request in
                 guard request != nil else { return }
                 exportSelectedStyle()
                 model.clearExportRequest()
             }
+            // Only what belongs to the window itself. Import, Export and
+            // Duplicate are menu commands with shortcuts; Font Book keeps its
+            // toolbar this sparse for the same reason.
             .toolbar {
                 ToolbarItem {
                     previewFontMenu
                 }
 
-                ToolbarItemGroup {
+                ToolbarItem {
                     Button {
-                        isImporting = true
+                        showsInspector.toggle()
                     } label: {
-                        Label("Import", systemImage: "arrow.down.doc")
+                        Label("Inspector", systemImage: "sidebar.right")
                     }
-                    .help("Import a style file")
-
-                    Button {
-                        exportSelectedStyle()
-                    } label: {
-                        Label("Export", systemImage: "arrow.up.doc")
-                    }
-                    .help("Export the selected style")
-                    .disabled(model.librarySelection == nil)
+                    .help("Show or hide the inspector")
                 }
             }
     }
 
-    /// Controls how sentences are displayed while reading a style. Display
-    /// only — generated text is plain text and carries no font.
+    private var content: some View {
+        @Bindable var model = model
+
+        return NavigationSplitView {
+            LibrarySidebar(selection: $model.librarySelection, searchText: $searchText)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 320)
+        } detail: {
+            detail
+        }
+        .inspector(isPresented: $showsInspector) {
+            inspector
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            statusStrip
+        }
+        .navigationTitle("Lorem")
+        .onAppear {
+            if model.librarySelection == nil {
+                model.librarySelection = model.selectedStyleID ?? model.styles.first?.id
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        if let style = model.styles.first(where: { $0.id == model.librarySelection }) {
+            StyleDetailView(style: style)
+                .id(style.id)
+        } else if model.styles.isEmpty {
+            ContentUnavailableView {
+                Label("No Styles", systemImage: "paragraphsign")
+            } description: {
+                Text("Create a style to generate placeholder text from.")
+            } actions: {
+                Button("New Style") {
+                    model.librarySelection = model.createStyle().id
+                }
+            }
+        } else {
+            ContentUnavailableView(
+                "No Style Selected",
+                systemImage: "paragraphsign",
+                description: Text("Choose a style from the sidebar to view or edit it.")
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var inspector: some View {
+        if let style = model.styles.first(where: { $0.id == model.librarySelection }) {
+            StyleInspector(style: style)
+                .id(style.id)
+                .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
+        } else {
+            ContentUnavailableView(
+                "Nothing Selected",
+                systemImage: "sidebar.right"
+            )
+            .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
+        }
+    }
+
     /// Typefaces, sizes and colourways, following Safari Reader's curation.
     /// Display only — generated text is plain text and carries neither.
     private var previewFontMenu: some View {
@@ -130,6 +187,42 @@ struct LibraryView: View {
             Label("Preview Font", systemImage: "textformat")
         }
         .help("Change how sentences are displayed here")
+    }
+
+    /// A quiet strip along the bottom, in the manner of a status bar, rather
+    /// than a dialog. These are conditions to know about, not to act on
+    /// immediately, and one unreadable file should not interrupt the work.
+    @ViewBuilder
+    private var statusStrip: some View {
+        if let message = statusMessage {
+            Divider()
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.triangle")
+                Text(message)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Warning. \(message)")
+        }
+    }
+
+    private var statusMessage: String? {
+        if let error = model.lastPersistenceError {
+            return "Couldn’t save changes: \(error)"
+        }
+
+        switch model.unreadableStyleFiles.count {
+        case 0:
+            return nil
+        case 1:
+            return "One style file couldn’t be read. It has been left in place."
+        case let count:
+            return "\(count) style files couldn’t be read. They have been left in place."
+        }
     }
 
     private func handleImport(_ result: Result<[URL], Error>) {
@@ -175,81 +268,5 @@ struct LibraryView: View {
 
         exportFilename = importExport.suggestedFilename(for: style)
         exportDocument = StyleDocument(data: data)
-    }
-
-    /// A quiet strip along the bottom, in the manner of a status bar, rather
-    /// than a dialog. These are conditions to know about, not to act on
-    /// immediately, and one unreadable file should not interrupt the work.
-    @ViewBuilder
-    private var statusStrip: some View {
-        if let message = statusMessage {
-            Divider()
-            HStack(spacing: 6) {
-                Image(systemName: "exclamationmark.triangle")
-                    .foregroundStyle(.secondary)
-                Text(message)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                Spacer()
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Warning. \(message)")
-        }
-    }
-
-    private var statusMessage: String? {
-        if let error = model.lastPersistenceError {
-            return "Couldn’t save changes: \(error)"
-        }
-
-        switch model.unreadableStyleFiles.count {
-        case 0:
-            return nil
-        case 1:
-            return "One style file couldn’t be read. It has been left in place."
-        case let count:
-            return "\(count) style files couldn’t be read. They have been left in place."
-        }
-    }
-
-    private var content: some View {
-        @Bindable var model = model
-
-        return NavigationSplitView {
-            LibrarySidebar(selection: $model.librarySelection)
-                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 320)
-        } detail: {
-            if let style = model.styles.first(where: { $0.id == model.librarySelection }) {
-                StyleDetailView(style: style)
-                    .id(style.id)
-            } else if model.styles.isEmpty {
-                ContentUnavailableView {
-                    Label("No Styles", systemImage: "paragraphsign")
-                } description: {
-                    Text("Create a style to generate placeholder text from.")
-                } actions: {
-                    Button("New Style") {
-                        model.librarySelection = model.createStyle().id
-                    }
-                }
-            } else {
-                ContentUnavailableView(
-                    "No Style Selected",
-                    systemImage: "paragraphsign",
-                    description: Text("Choose a style from the sidebar to view or edit it.")
-                )
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            statusStrip
-        }
-        .navigationTitle("Lorem")
-        .onAppear {
-            if model.librarySelection == nil {
-                model.librarySelection = model.selectedStyleID ?? model.styles.first?.id
-            }
-        }
     }
 }
