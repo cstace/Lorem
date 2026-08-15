@@ -97,12 +97,17 @@ struct LibraryView: View {
 
     /// Controls how sentences are displayed while reading a style. Display
     /// only — generated text is plain text and carries no font.
+    /// Typefaces, sizes and colourways, following Safari Reader's curation.
+    /// Display only — generated text is plain text and carries neither.
     private var previewFontMenu: some View {
         @Bindable var model = model
 
         return Menu {
             Picker("Typeface", selection: $model.previewTypeface) {
-                ForEach(PreviewTypeface.allCases, id: \.self) { typeface in
+                // Only faces this Mac has installed: several of Safari's are
+                // optional, and offering one that is absent would silently
+                // fall back to the system font.
+                ForEach(PreviewTypeface.available, id: \.self) { typeface in
                     Text(typeface.displayName).tag(typeface)
                 }
             }
@@ -111,6 +116,13 @@ struct LibraryView: View {
             Picker("Size", selection: $model.previewTextSize) {
                 ForEach(PreviewTextSize.allCases, id: \.self) { size in
                     Text(size.displayName).tag(size)
+                }
+            }
+            .pickerStyle(.inline)
+
+            Picker("Appearance", selection: $model.previewTheme) {
+                ForEach(PreviewTheme.allCases, id: \.self) { theme in
+                    Text(theme.displayName).tag(theme)
                 }
             }
             .pickerStyle(.inline)

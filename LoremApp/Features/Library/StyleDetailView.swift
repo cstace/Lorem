@@ -60,13 +60,23 @@ struct StyleDetailView: View {
                     // Text rows rather than a disabled editor: a disabled view
                     // cannot become first responder, so its inner scroller is
                     // unreachable from the keyboard.
-                    ForEach(Array(style.sentences.enumerated()), id: \.offset) { index, sentence in
-                        Text(sentence)
-                            .font(model.previewFont)
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityLabel("Sentence \(index + 1) of \(style.sentences.count). \(sentence)")
+                    //
+                    // One themed block rather than themed rows: .listRowBackground
+                    // is a List modifier and a Form ignores it, so the colourway
+                    // has to be drawn behind the content itself.
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(style.sentences.enumerated()), id: \.offset) { index, sentence in
+                            Text(sentence)
+                                .font(model.previewFont)
+                                .foregroundStyle(model.previewTheme.foreground ?? .primary)
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .accessibilityLabel("Sentence \(index + 1) of \(style.sentences.count). \(sentence)")
+                        }
                     }
+                    .padding(model.previewTheme.background == nil ? 0 : 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(model.previewTheme.background)
                 }
             } header: {
                 Text("Sentences")

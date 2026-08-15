@@ -132,13 +132,21 @@ Consequence:
 
 "Install" means reveal, not fetch — nothing is downloaded and no network entitlement is needed. An installed optional style is still a bundled style: read-only, duplicable and not deletable (D006). Removing one deletes nothing, and a style disabled before removal returns disabled.
 
-## D015: The preview font is display only
+## D015: The preview font is display only, and follows Safari Reader
 
-The library window chooses how sentences are displayed: System, Monospaced or Serif at three sizes. It changes nothing about generated text.
+The library window chooses how sentences are displayed: a typeface, one of three sizes, and a colourway. It changes nothing about generated text.
+
+The typefaces and colourways are Safari Reader's curation — San Francisco, New York, Athelas, Charter, Georgia, Iowan Old Style, Palatino, Seravek and Times New Roman, against White, Sepia, Gray or Night, plus an Automatic colourway that leaves the system's own colours alone and is the default.
 
 Reason:
 
-Generated text reaches the clipboard as plain text and carries no font, so this is about reading libraries comfortably rather than about output. The control lives in the library window rather than Settings because it belongs to the window it affects, and the editor's text area keeps the system font since composing and reading are different jobs.
+Generated text reaches the clipboard as plain text and carries neither font nor colour, so this is about reading libraries comfortably rather than about output. The control lives in the library window rather than Settings because it belongs to the window it affects, and the editor's text area keeps the system font since composing and reading are different jobs.
+
+Borrowing Safari's set means nothing is bundled — `Docs/DESIGN_SYSTEM.md` forbids bundling fonts — and every option is one people have already met elsewhere on the Mac.
+
+Consequence:
+
+Several of those faces are optional installs, so the menu offers only the families this Mac has; a stored choice that is no longer installed falls back to the system font rather than rendering as something else. New York is reached through the system font's serif design, so it is present regardless.
 
 ## D016: The menu bar symbol is the pilcrow
 
