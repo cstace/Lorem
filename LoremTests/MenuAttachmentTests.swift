@@ -79,7 +79,7 @@ struct MenuAttachmentTests {
         controller.menuNeedsUpdate(controller.secondaryMenu)
 
         let titles = controller.secondaryMenu.items.map(\.title)
-        #expect(titles.first == "Copy Again", "the secondary menu was rebuilt as the primary one")
+        #expect(titles.first == "Copy Previous", "the secondary menu was rebuilt as the primary one")
         #expect(titles.contains { $0.hasPrefix("Style:") } == false)
     }
 

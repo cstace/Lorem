@@ -22,8 +22,10 @@
 
 - Copy writes newly generated text to the system clipboard.
 - Copy stores the exact copied result as the last result.
-- Copy Again restores the exact last result without regeneration.
-- Copy Again is disabled before the first successful copy.
+- Copy Previous restores the exact last result without regeneration.
+- Copy Previous is disabled before the first successful copy.
+- Copy Previous carries the start of the stored text, so it cannot be mistaken for Copy New.
+- Copy New and Copy Previous read identically in the primary and secondary menus.
 - The app never reads unrelated clipboard contents.
 
 ## Library manager

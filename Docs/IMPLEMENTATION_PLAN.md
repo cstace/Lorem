@@ -5,7 +5,7 @@
 Deliverables:
 
 - New macOS SwiftUI project
-- `MenuBarExtra`
+- A menu bar item (built on `NSStatusItem`, per decision D009 — this originally said `MenuBarExtra`)
 - Main window
 - Settings scene
 - App sandbox enabled
@@ -48,13 +48,13 @@ Success condition:
 
 A user can generate and copy text without opening the main window.
 
-## Phase 4: Copy Again
+## Phase 4: Copy Previous
 
 Deliverables:
 
 - Persist last copied result
 - Secondary menu for the menu bar item
-- Copy Again
+- Copy Previous
 - Open Lorem
 - Settings
 - Quit

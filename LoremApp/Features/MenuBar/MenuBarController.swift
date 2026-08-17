@@ -18,7 +18,7 @@ final class MenuBarController: NSObject {
     /// Internal rather than private so tests can inspect the built menus.
     let menu = NSMenu()
 
-    /// Shown by a secondary click: Copy Again, Open Lorem, Settings, Quit.
+    /// Shown by a secondary click: Copy Previous, Open Lorem, Settings, Quit.
     let secondaryMenu = NSMenu()
 
     /// The menu currently attached to the status item, or nil when none is.

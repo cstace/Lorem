@@ -56,11 +56,11 @@ LoremTests/
 
 Use:
 
-- `MenuBarExtra` for the primary popover
+- `NSStatusItem` for the menu bar menu (decision D009)
 - `WindowGroup` for the library manager
 - `Settings` for preferences
 
-Investigate whether native secondary-click handling on `MenuBarExtra` fully supports the intended Copy Again menu. If not, use a narrowly scoped `NSStatusItem` bridge while keeping the rest of the app in SwiftUI.
+This investigation is closed. `MenuBarExtra` exposes no secondary-click handling, no access to the underlying `NSStatusItem`, and no way to attach a second menu, so the sanctioned narrowly scoped `NSStatusItem` bridge is used and the rest of the app stays in SwiftUI.
 
 Do not move to an AppKit-first architecture unless required.
 

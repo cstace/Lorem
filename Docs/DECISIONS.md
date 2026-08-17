@@ -167,3 +167,19 @@ Font Book solves the identical problem — a list of items and a specimen to dis
 Consequence:
 
 Geometry is identical for built-in and custom styles, so the window does not change shape as the selection moves; only editability differs. The colourway themes the whole pane rather than a block inside it, as Safari Reader does. The toolbar carries only what belongs to the window — New Style, the preview menu and the inspector toggle — since Import, Export and Duplicate are menu commands with shortcuts. The sidebar sections by kind rather than by enabled state, because sectioning by state makes a row jump the moment its toggle flips.
+
+## D018: Copy New and Copy Previous, with the stored text shown
+
+The two clipboard commands are named `Copy New` and `Copy Previous`. Copy Previous carries a one-line preview of the stored text as its menu item subtitle, and appears in both the primary and the secondary menu, presented identically in each.
+
+Reason:
+
+They were `Copy` and `Copy Again`, adjacent, differing by one appended word. Nothing on screen said that one generates and the other does not, and the difference only becomes visible on the second press. Someone reading the menu had to already know the answer. The parallel pair puts the distinction in the same slot in both labels, so the eye lands on the word that differs rather than on an "Again" that reads as emphasis.
+
+The subtitle does the rest by showing rather than telling: a row carrying the opening words of text copied earlier is self-evidently not a second way to generate. `NSMenuItem.subtitle` is available from macOS 14.4 and renders from macOS 15; Lorem targets macOS 26.
+
+An earlier form of this decision put the subtitle only in the secondary menu, so that a secondary click became a more informative version of the primary one. That was rejected. The two rows are adjacent only in the primary menu, so the split withheld the clarification from the menu that has the ambiguity and gave it to the one that does not. It also invents an idiom: macOS contextual menus are subsets of what is already available, never richer twins, and a command that reads one way in one menu and another elsewhere is two commands as far as the reader is concerned.
+
+Consequence:
+
+Keeping Copy Previous in the primary menu is a deliberate departure from `SPEC.md`, which listed it only under the secondary menu; the specification has been updated to match rather than left to drift. `D005` describes the same stored result under its old name. The subtitle is truncated to roughly forty characters at a word boundary and collapsed to a single line, so a five-paragraph result cannot widen the menu, and it is left absent rather than blank while there is nothing to restore, because a disabled row with an empty second line reads as a rendering fault.

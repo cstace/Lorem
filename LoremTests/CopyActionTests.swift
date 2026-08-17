@@ -69,7 +69,7 @@ struct CopyActionTests {
         let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
         controller.menuNeedsUpdate(controller.menu)
 
-        let copyItem = try #require(controller.menu.items.first { $0.title == "Copy" })
+        let copyItem = try #require(controller.menu.items.first { $0.title == "Copy New" })
         let action = try #require(copyItem.action)
         let target = try #require(copyItem.target as? NSObject, "the menu item must hold a live target")
 
@@ -93,7 +93,7 @@ struct CopyActionTests {
         let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
         controller.menuNeedsUpdate(controller.menu)
 
-        let index = try #require(controller.menu.items.firstIndex { $0.title == "Copy" })
+        let index = try #require(controller.menu.items.firstIndex { $0.title == "Copy New" })
 
         try Self.preservingPasteboard {
             NSPasteboard.general.clearContents()
@@ -118,7 +118,7 @@ struct CopyActionTests {
         let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
         controller.menuNeedsUpdate(controller.menu)
 
-        let copyItem = try #require(controller.menu.items.first { $0.title == "Copy" })
+        let copyItem = try #require(controller.menu.items.first { $0.title == "Copy New" })
         #expect(controller.validateMenuItem(copyItem))
 
         let emptyModel = AppModel(
@@ -130,7 +130,7 @@ struct CopyActionTests {
         let emptyController = MenuBarController(model: emptyModel, openLibrary: {}, openSettings: {})
         emptyController.menuNeedsUpdate(emptyController.menu)
 
-        let disabledCopy = try #require(emptyController.menu.items.first { $0.title == "Copy" })
+        let disabledCopy = try #require(emptyController.menu.items.first { $0.title == "Copy New" })
         #expect(emptyController.validateMenuItem(disabledCopy) == false)
     }
 

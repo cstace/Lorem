@@ -5,7 +5,7 @@ import Testing
 @testable import Lorem
 
 @MainActor
-@Suite("Copy Again")
+@Suite("Copy Previous")
 struct CopyAgainTests {
 
     private static func makeStore() -> PreferencesStore {
@@ -15,7 +15,7 @@ struct CopyAgainTests {
     private static func makeStyle() -> TextStyle {
         TextStyle(
             id: UUID(),
-            name: "Copy Again",
+            name: "Copy Previous",
             description: "",
             sentences: [
                 "One sentence in the library.",
@@ -41,7 +41,7 @@ struct CopyAgainTests {
 
     // MARK: - Behaviour
 
-    @Test("Copy Again is unavailable before anything has been copied")
+    @Test("Copy Previous is unavailable before anything has been copied")
     func unavailableBeforeFirstCopy() throws {
         let model = Self.makeModel()
 
@@ -56,11 +56,11 @@ struct CopyAgainTests {
             actions: MenuBarController.actions()
         )
 
-        let item = try #require(menu.items.first { $0.title == "Copy Again" })
+        let item = try #require(menu.items.first { $0.title == "Copy Previous" })
         #expect(item.isEnabled == false)
     }
 
-    @Test("Copy Again restores the exact previous result without regenerating")
+    @Test("Copy Previous restores the exact previous result without regenerating")
     func restoresExactPreviousResult() throws {
         let clipboard = ClipboardSpy()
         let model = Self.makeModel(clipboard: clipboard)
@@ -75,10 +75,10 @@ struct CopyAgainTests {
 
         #expect(restored.value == original.value)
         #expect(clipboard.written.last == original.value)
-        #expect(model.lastCopied == original, "Copy Again must not replace the stored result")
+        #expect(model.lastCopied == original, "Copy Previous must not replace the stored result")
     }
 
-    @Test("Copy Again repeated many times never generates new text")
+    @Test("Copy Previous repeated many times never generates new text")
     func repeatedCallsAreStable() throws {
         let clipboard = ClipboardSpy()
         let model = Self.makeModel(clipboard: clipboard)
@@ -91,7 +91,7 @@ struct CopyAgainTests {
         #expect(Set(clipboard.written).count == 1, "every write should be identical text")
     }
 
-    @Test("Copy replaces what Copy Again will restore")
+    @Test("Copy replaces what Copy Previous will restore")
     func copyUpdatesTheStoredResult() throws {
         let model = Self.makeModel()
 
@@ -103,7 +103,7 @@ struct CopyAgainTests {
         #expect(first.value != second.value || first.generatedAt != second.generatedAt)
     }
 
-    @Test("Copy Again becomes available as soon as something is copied")
+    @Test("Copy Previous becomes available as soon as something is copied")
     func becomesAvailableAfterCopy() throws {
         let model = Self.makeModel()
 
@@ -130,7 +130,7 @@ struct CopyAgainTests {
         #expect(try #require(second.copyAgain()).value == copied.value)
     }
 
-    @Test("A corrupt stored result disables Copy Again rather than failing")
+    @Test("A corrupt stored result disables Copy Previous rather than failing")
     func corruptStoredResultIsIgnored() {
         let suiteName = "LoremTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
@@ -145,7 +145,7 @@ struct CopyAgainTests {
 
     // MARK: - Menu wiring
 
-    @Test("Clicking Copy Again through the menu restores the text")
+    @Test("Clicking Copy Previous through the menu restores the text")
     func clickingCopyAgainRestoresText() throws {
         let model = AppModel(
             styles: [Self.makeStyle()],
@@ -163,7 +163,7 @@ struct CopyAgainTests {
             if let original { pasteboard.setString(original, forType: .string) }
         }
 
-        let copyIndex = try #require(controller.menu.items.firstIndex { $0.title == "Copy" })
+        let copyIndex = try #require(controller.menu.items.firstIndex { $0.title == "Copy New" })
         controller.menu.performActionForItem(at: copyIndex)
         let copied = try #require(model.lastCopied?.value)
 
@@ -171,7 +171,7 @@ struct CopyAgainTests {
         pasteboard.setString("something else entirely", forType: .string)
 
         controller.menuNeedsUpdate(controller.menu)
-        let againIndex = try #require(controller.menu.items.firstIndex { $0.title == "Copy Again" })
+        let againIndex = try #require(controller.menu.items.firstIndex { $0.title == "Copy Previous" })
         #expect(controller.menu.items[againIndex].isEnabled)
         controller.menu.performActionForItem(at: againIndex)
 
@@ -187,7 +187,7 @@ struct CopyAgainTests {
 
         let copied = try #require(model.copy()).value
 
-        try withPasteboardRestored {
+        withPasteboardRestored {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString("untouched", forType: .string)
 
@@ -220,11 +220,11 @@ struct CopyAgainTests {
             .filter { !$0.isSeparatorItem }
             .map(\.title)
 
-        #expect(titles == ["Copy Again", "Open Lorem…", "Settings…", "Quit Lorem"])
-        #expect(controller.secondaryMenu.items.first?.title == "Copy Again", "the reason for the click leads")
+        #expect(titles == ["Copy Previous", "Open Lorem…", "Settings…", "Quit Lorem"])
+        #expect(controller.secondaryMenu.items.first?.title == "Copy Previous", "the reason for the click leads")
     }
 
-    @Test("Copy Again is disabled in the secondary menu before anything is copied")
+    @Test("Copy Previous is disabled in the secondary menu before anything is copied")
     func secondaryMenuCopyAgainDisabledInitially() throws {
         let model = AppModel(styles: [Self.makeStyle()], preferences: Self.makeStore())
         let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
@@ -236,20 +236,118 @@ struct CopyAgainTests {
             actions: MenuBarController.actions()
         )
 
-        let copyAgain = try #require(controller.secondaryMenu.items.first { $0.title == "Copy Again" })
+        let copyAgain = try #require(controller.secondaryMenu.items.first { $0.title == "Copy Previous" })
         #expect(copyAgain.isEnabled == false)
     }
 
-    @Test("Validation keeps Copy Again disabled until there is something to restore")
+    @Test("Validation keeps Copy Previous disabled until there is something to restore")
     func validationTracksAvailability() throws {
         let model = Self.makeModel()
         let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
         controller.menuNeedsUpdate(controller.menu)
 
-        let item = try #require(controller.menu.items.first { $0.title == "Copy Again" })
+        let item = try #require(controller.menu.items.first { $0.title == "Copy Previous" })
         #expect(controller.validateMenuItem(item) == false)
 
         _ = model.copy()
         #expect(controller.validateMenuItem(item))
+    }
+
+    // MARK: - Telling the two commands apart (decision D018)
+
+    @Test("Copy Previous carries the stored text as its subtitle")
+    func subtitleShowsStoredText() throws {
+        let model = Self.makeModel()
+        let copied = try #require(model.copy())
+
+        let menu = NSMenu()
+        MenuBuilder.build(
+            into: menu,
+            model: model,
+            target: MenuActionTarget(),
+            actions: MenuBarController.actions()
+        )
+
+        let item = try #require(menu.items.first { $0.title == "Copy Previous" })
+        let subtitle = try #require(item.subtitle, "nothing distinguishes it from Copy New")
+        #expect(copied.value.hasPrefix(subtitle.replacingOccurrences(of: "…", with: "")))
+    }
+
+    @Test("The subtitle is absent, not blank, before anything has been copied")
+    func noSubtitleBeforeFirstCopy() throws {
+        let model = Self.makeModel()
+
+        let menu = NSMenu()
+        MenuBuilder.build(
+            into: menu,
+            model: model,
+            target: MenuActionTarget(),
+            actions: MenuBarController.actions()
+        )
+
+        let item = try #require(menu.items.first { $0.title == "Copy Previous" })
+        #expect(item.subtitle == nil)
+    }
+
+    @Test("Both menus present the command identically")
+    func bothMenusAgree() throws {
+        let model = Self.makeModel()
+        _ = model.copy()
+
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {})
+        controller.menuNeedsUpdate(controller.menu)
+        MenuBuilder.buildSecondary(
+            into: controller.secondaryMenu,
+            model: model,
+            target: MenuActionTarget(),
+            actions: MenuBarController.actions()
+        )
+
+        let primary = try #require(controller.menu.items.first { $0.title == "Copy Previous" })
+        let secondary = try #require(controller.secondaryMenu.items.first { $0.title == "Copy Previous" })
+
+        #expect(primary.subtitle == secondary.subtitle)
+        #expect(primary.isEnabled == secondary.isEnabled)
+    }
+
+    @Test("A multi-paragraph result becomes one short line")
+    func summaryIsOneShortLine() {
+        let text = GeneratedText(
+            value: "First paragraph of the result.\n\nSecond paragraph, which runs on for some distance.",
+            styleID: UUID(),
+            amount: .paragraphs(2),
+            generatedAt: Date()
+        )
+
+        #expect(text.summary.contains("\n") == false)
+        #expect(text.summary.count <= 41, "a long result would otherwise widen the menu")
+        #expect(text.summary.hasSuffix("…"))
+        #expect(text.summary.hasPrefix("First paragraph"))
+    }
+
+    @Test("A short result is shown whole, with no ellipsis")
+    func shortSummaryIsNotTruncated() {
+        let text = GeneratedText(
+            value: "Short enough.",
+            styleID: UUID(),
+            amount: .sentences(1),
+            generatedAt: Date()
+        )
+
+        #expect(text.summary == "Short enough.")
+    }
+
+    @Test("The summary cuts between words, not through one")
+    func summaryCutsAtAWordBoundary() {
+        let text = GeneratedText(
+            value: String(repeating: "alpha bravo ", count: 10),
+            styleID: UUID(),
+            amount: .sentences(4),
+            generatedAt: Date()
+        )
+
+        let withoutEllipsis = text.summary.replacingOccurrences(of: "…", with: "")
+        #expect(withoutEllipsis.hasSuffix("alpha") || withoutEllipsis.hasSuffix("bravo"))
+        #expect(withoutEllipsis.hasSuffix(" ") == false)
     }
 }

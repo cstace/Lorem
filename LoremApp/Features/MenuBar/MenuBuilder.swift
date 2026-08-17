@@ -37,20 +37,15 @@ enum MenuBuilder {
         // A style with nothing usable in it cannot produce text, so the command
         // that would generate from it is not offered.
         //
-        // There is no Regenerate item: Copy generates fresh text on every press,
-        // so pressing it twice already is a regenerate. Two rows with different
-        // verbs and identical behaviour would only mislead (decision D010).
-        let copyItem = NSMenuItem(title: "Copy", action: actions.copy, keyEquivalent: "")
+        // There is no Regenerate item: Copy New generates fresh text on every
+        // press, so pressing it twice already is a regenerate. Two rows with
+        // different verbs and identical behaviour would only mislead (D010).
+        let copyItem = NSMenuItem(title: "Copy New", action: actions.copy, keyEquivalent: "")
         copyItem.target = target
         copyItem.isEnabled = model.canGenerate
         menu.addItem(copyItem)
 
-        // Disabled until something has been copied, so the menu never offers to
-        // restore a result that does not exist.
-        let copyAgainItem = NSMenuItem(title: "Copy Again", action: actions.copyAgain, keyEquivalent: "")
-        copyAgainItem.target = target
-        copyAgainItem.isEnabled = model.canCopyAgain
-        menu.addItem(copyAgainItem)
+        menu.addItem(makeCopyPreviousItem(model: model, target: target, action: actions.copyAgain))
 
         menu.addItem(.separator())
 
@@ -107,10 +102,40 @@ enum MenuBuilder {
         return revealed
     }
 
+    /// Copy Previous, built identically wherever it appears.
+    ///
+    /// The subtitle carries the start of the stored text, so the row is visibly
+    /// the earlier result rather than a second way to generate one. Without it
+    /// the two commands differ by one word and behave differently, which is
+    /// what sent someone looking for the difference in the first place (D018).
+    ///
+    /// Both menus call this: a command that reads one way in the primary menu
+    /// and another in the secondary one is two commands as far as the reader is
+    /// concerned, and macOS contextual menus are subsets, never richer twins.
+    private static func makeCopyPreviousItem(
+        model: AppModel,
+        target: AnyObject,
+        action: Selector
+    ) -> NSMenuItem {
+        // Disabled until something has been copied, so the menu never offers to
+        // restore a result that does not exist.
+        let item = NSMenuItem(title: "Copy Previous", action: action, keyEquivalent: "")
+        item.target = target
+        item.isEnabled = model.canCopyAgain
+
+        // Left absent rather than blank while there is nothing to restore: a
+        // disabled row with an empty second line reads as a rendering fault.
+        if let summary = model.lastCopied?.summary, !summary.isEmpty {
+            item.subtitle = summary
+        }
+
+        return item
+    }
+
     /// Builds the menu shown by a secondary click, per `SPEC.md`.
     ///
-    /// Copy Again leads, since it is what the secondary click is mostly for. It
-    /// opens a menu rather than acting directly: a secondary click on macOS
+    /// Copy Previous leads, since it is what the secondary click is mostly for.
+    /// It opens a menu rather than acting directly: a secondary click on macOS
     /// offers choices, and copying immediately would replace whatever is on the
     /// clipboard from a click that could have been an accident.
     static func buildSecondary(
@@ -121,10 +146,7 @@ enum MenuBuilder {
     ) {
         menu.removeAllItems()
 
-        let copyAgainItem = NSMenuItem(title: "Copy Again", action: actions.copyAgain, keyEquivalent: "")
-        copyAgainItem.target = target
-        copyAgainItem.isEnabled = model.canCopyAgain
-        menu.addItem(copyAgainItem)
+        menu.addItem(makeCopyPreviousItem(model: model, target: target, action: actions.copyAgain))
 
         menu.addItem(.separator())
 

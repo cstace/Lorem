@@ -47,7 +47,7 @@ Prioritise the critical workflow:
 3. Select 3 paragraphs
 4. Copy
 5. Verify confirmation appears
-6. Trigger Copy Again
+6. Trigger Copy Previous
 
 Also test:
 

@@ -24,13 +24,17 @@ Generate and copy useful placeholder text without opening a website, configuring
 
 ## Primary experience
 
-The menu bar popover contains:
+The menu bar menu contains:
 
 - Current text style
 - Current amount
-- Copy action
-- Regenerate action
+- Copy New action
+- Copy Previous action
 - Open Lorem action
+
+A menu, not a popover. The Human Interface Guidelines are explicit — "Display a
+menu — not a popover — when people click your menu bar extra" — and this
+document previously said popover, which would have licensed the opposite.
 
 The app remembers the most recently selected style and amount.
 
@@ -93,20 +97,25 @@ Selecting Copy:
 
 ### Regenerate
 
-Regenerate produces a new variation using the active style and amount. It updates the local preview state but does not need to copy automatically.
+There is no Regenerate command. Copy New generates on every press, so pressing
+it twice is already a regenerate, and a second verb for identical behaviour
+would only mislead (decision D010).
 
-### Copy Again
+### Copy Previous
 
 A secondary menu attached to the menu bar item should include:
 
-- Copy Again
+- Copy Previous
 - Open Lorem…
 - Settings…
 - Quit
 
-Copy Again places the exact previous result back on the clipboard without generating new text.
+Copy Previous also appears in the primary menu, directly below Copy New, and is
+presented identically in both (decision D018).
 
-If no result has been copied yet, Copy Again is disabled.
+Copy Previous places the exact previous result back on the clipboard without generating new text.
+
+If no result has been copied yet, Copy Previous is disabled.
 
 ## Main application
 

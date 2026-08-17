@@ -79,8 +79,8 @@ struct MenuBarControllerTests {
 
         #expect(titles.contains { $0.hasPrefix("Style:") })
         #expect(titles.contains { $0.hasPrefix("Amount:") })
-        #expect(titles.contains("Copy"))
-        #expect(titles.contains("Copy Again"))
+        #expect(titles.contains("Copy New"))
+        #expect(titles.contains("Copy Previous"))
         #expect(titles.contains("Regenerate") == false, "Copy already regenerates (D010)")
         #expect(titles.contains("Open Lorem…"))
     }
@@ -199,7 +199,7 @@ struct MenuBarControllerTests {
         )
         let menu = Self.makeMenu(model: model)
 
-        let copyItem = try #require(Self.item(titled: "Copy", in: menu))
+        let copyItem = try #require(Self.item(titled: "Copy New", in: menu))
         #expect(copyItem.isEnabled == false)
         #expect(model.copy() == nil)
     }
@@ -291,7 +291,7 @@ struct StyleRepositoryTests {
             actions: MenuBarController.actions()
         )
 
-        let copyItem = try #require(menu.items.first { $0.title == "Copy" })
+        let copyItem = try #require(menu.items.first { $0.title == "Copy New" })
         #expect(copyItem.isEnabled, "Copy is disabled, so clicking it does nothing")
     }
 
