@@ -25,16 +25,16 @@ struct PreferencesStore {
         }
     }
 
-    /// Whether copying shows its brief menu bar confirmation. On by default.
-    var showsCopyConfirmation: Bool {
+    /// Whether copying plays a short confirmation sound. On by default.
+    var playsCopySound: Bool {
         get {
-            guard defaults.object(forKey: Constants.PreferenceKey.showsCopyConfirmation) != nil else {
+            guard defaults.object(forKey: Constants.PreferenceKey.playsCopySound) != nil else {
                 return true
             }
-            return defaults.bool(forKey: Constants.PreferenceKey.showsCopyConfirmation)
+            return defaults.bool(forKey: Constants.PreferenceKey.playsCopySound)
         }
         nonmutating set {
-            defaults.set(newValue, forKey: Constants.PreferenceKey.showsCopyConfirmation)
+            defaults.set(newValue, forKey: Constants.PreferenceKey.playsCopySound)
         }
     }
 

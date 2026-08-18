@@ -112,10 +112,11 @@ The library's empty states still use `paragraphsign`.
 
 Use only platform-default transitions and feedback.
 
-Copy confirmation briefly swaps the menu bar symbol for a checkmark. Avoid toast
-systems that feel imported from the web.
+Copying is confirmed by a short system sound and nothing else. The menu bar
+symbol never changes, and no toast, badge or overlay appears.
 
-This line previously offered two other options, both wrong. "Briefly replace the
-Copy label" is unreachable: the menu closes the moment the command is chosen, so
-there is no label left to replace. "A native transient confirmation" does not
-exist — macOS ships no public affordance for this, as decision D019 records.
+This line previously described a checkmark swapped into the menu bar, and before
+that offered two options that were never real: "briefly replace the Copy label"
+is unreachable because the menu closes the moment the command is chosen, and
+"a native transient confirmation" does not exist — macOS ships no public
+affordance for it. Decision D019 records the whole trail.

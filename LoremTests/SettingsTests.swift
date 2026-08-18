@@ -35,24 +35,24 @@ struct SettingsTests {
         )
     }
 
-    // MARK: - Copy confirmation
+    // MARK: - Copy sound
 
-    @Test("The copy confirmation is on until switched off")
+    @Test("The copy sound is on until switched off")
     func copyConfirmationDefaultsOn() {
         let model = Self.makeModel()
-        #expect(model.showsCopyConfirmation)
+        #expect(model.playsCopySound)
 
-        model.showsCopyConfirmation = false
-        #expect(model.showsCopyConfirmation == false)
+        model.playsCopySound = false
+        #expect(model.playsCopySound == false)
     }
 
-    @Test("The copy confirmation preference survives a relaunch")
+    @Test("The copy sound preference survives a relaunch")
     func copyConfirmationPersists() {
         let store = Self.makeStore()
 
-        Self.makeModel(preferences: store).showsCopyConfirmation = false
+        Self.makeModel(preferences: store).playsCopySound = false
 
-        #expect(Self.makeModel(preferences: store).showsCopyConfirmation == false)
+        #expect(Self.makeModel(preferences: store).playsCopySound == false)
     }
 
     // MARK: - Default amount
@@ -152,16 +152,16 @@ struct SettingsTests {
         let defaults = UserDefaults(suiteName: suiteName)!
         let store = PreferencesStore(defaults: defaults)
 
-        store.showsCopyConfirmation = false
+        store.playsCopySound = false
         store.defaultAmount = .sentences(1)
         store.defaultStyleID = UUID()
         store.disabledStyleIDs = [UUID()]
 
         let keys = defaults.dictionaryRepresentation().keys.filter {
-            $0.hasPrefix("shows") || $0.hasPrefix("default") || $0.hasPrefix("disabled")
+            $0.hasPrefix("plays") || $0.hasPrefix("default") || $0.hasPrefix("disabled")
                 || $0.hasPrefix("selected") || $0 == "lastCopied"
         }
 
-        #expect(Set(keys) == ["showsCopyConfirmation", "defaultAmount", "defaultStyleID", "disabledStyleIDs"])
+        #expect(Set(keys) == ["playsCopySound", "defaultAmount", "defaultStyleID", "disabledStyleIDs"])
     }
 }

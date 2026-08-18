@@ -40,8 +40,8 @@ final class AppModel {
     // preference but publishes nothing, and the control that changed it never
     // re-renders. The writes happen in didSet instead.
 
-    var showsCopyConfirmation: Bool {
-        didSet { preferences.showsCopyConfirmation = showsCopyConfirmation }
+    var playsCopySound: Bool {
+        didSet { preferences.playsCopySound = playsCopySound }
     }
 
     var defaultStyleID: UUID? {
@@ -137,7 +137,7 @@ final class AppModel {
 
         // The previous selection wins after first use; the configured default
         // only fills in before there is one.
-        self.showsCopyConfirmation = preferences.showsCopyConfirmation
+        self.playsCopySound = preferences.playsCopySound
         self.defaultStyleID = preferences.defaultStyleID
         self.defaultAmount = preferences.defaultAmount
         self.hidesSettingsAndQuit = preferences.hidesSettingsAndQuit

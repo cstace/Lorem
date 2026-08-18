@@ -210,18 +210,22 @@ Consequence:
 
 Switch to `text.menu` when macOS 27 becomes the minimum deployment target. Adopting it early behind an availability check was considered and rejected: `AGENTS.md` rules out speculative architecture, and until 27 ships every user would see the fallback anyway, so the second code path would buy nothing.
 
-## D019: The copy confirmation is Lorem's own, and stays on
+## D019: Copying is confirmed by a sound, and by nothing on screen
 
-Copying briefly swaps the menu bar symbol for a checkmark, behind the `showsCopyConfirmation` preference, which defaults to on. The VoiceOver announcement is posted separately and unconditionally, so switching the visual off never takes the spoken feedback with it.
+Copying plays a short system sound — `NSSound(named:)`, so nothing is bundled — behind the `playsCopySound` preference, which defaults to on. The menu bar symbol does not change. The VoiceOver announcement is posted separately and unconditionally, so switching the sound off never takes the spoken feedback with it.
 
 Reason:
 
-Recorded because the platform gives no cover for it either way. Apple documents nothing about feedback in a menu bar extra — the Human Interface Guidelines' menu bar page covers symbols, menus-not-popovers, user control and not relying on the extra's presence, and never mentions confirmation. Nor does macOS provide any transient-confirmation affordance to use instead: the system HUD is private, HUD-style panels are a dated window style rather than a confirmation, notifications are for information arriving independently of what the user is doing, Live Activities are not available on macOS at all, and haptics need a Force Touch trackpad. So this is a third-party convention, shared with Alfred and Raycast, not an implementation of an Apple pattern.
+The menu bar symbol used to swap to a checkmark for a second. Research into what macOS expects here found that Apple documents nothing about feedback in a menu bar extra at all, and ships no transient-confirmation affordance to use instead: the system HUD is private, HUD-style panels are a window style rather than a confirmation, notifications are for information arriving independently of what someone is doing, Live Activities are not available on macOS, and haptics require a Force Touch trackpad.
 
-The Guidelines' one relevant statement cuts against it: "because people typically expect their action or task to succeed, they only need to know when it doesn't", with an Apple Pay transaction given as the example of something worth confirming. A clipboard write is not that.
+The one relevant thing the Human Interface Guidelines do say cuts against a visual confirmation: "because people typically expect their action or task to succeed, they only need to know when it doesn't", with an Apple Pay transaction offered as the example of an action significant enough to confirm. A clipboard write is not that.
 
-It stays on anyway, for a reason specific to this app: Lorem has no Dock icon and no window in the common path, the menu closes the instant the command is chosen, and the result is text you cannot see. Nothing else on screen would change. That is materially different from pressing Command-C on a selection you can watch being selected, which is the case the Guidelines have in mind.
+A sound is different, and has the first-party precedent the checkmark never had. macOS marks discrete completed actions with sound routinely — sending mail, taking a screenshot, emptying the trash — even though it does not mark them in the menu bar. The confirmation moved to the channel the platform actually uses for this, and left the channel it does not.
+
+The complaint that started it was concrete: the status item is `variableLength`, so a 16pt symbol swapping for a 14pt checkmark changed the item's width and slid every icon to its left across and back again. That was first fixed by padding both symbols onto one canvas. Removing the swap removes the problem outright, and the padding machinery went with it.
 
 Consequence:
 
-The preference is the hedge for anyone who disagrees, and the honest default is a judgement the Guidelines decline to make. Kept as a deliberate departure from an undocumented area rather than as a native pattern, so nobody later "corrects" the wording back to claiming platform sanction.
+An earlier version of this decision kept the checkmark and recorded it as a deliberate departure from an undocumented area. That is superseded. Nothing on screen now reports a copy, which is the documented macOS default; the sound is the only addition. The preference is the hedge for anyone who works in silence, and `SystemSoundService.soundName` is the one place the sound is chosen.
+
+Not established: whether the announcement reaches VoiceOver from an accessory app with no main window, on both the menu and secondary-click paths, and whether `.high` priority interrupts speech. Apple documents neither. Both want a pass with VoiceOver actually running.

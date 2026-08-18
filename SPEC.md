@@ -93,7 +93,7 @@ Selecting Copy:
 1. Generates fresh text using the active style and amount
 2. Writes it to the system clipboard
 3. Stores it as the most recently copied result
-4. Shows subtle feedback (see decision D019 — this is Lorem's own invention, not a platform affordance)
+4. Plays a short system sound, if the preference is on (decision D019). Nothing on screen changes.
 
 ### Regenerate
 
@@ -165,7 +165,7 @@ Avoid turning the window into a document editor with complex formatting controls
 Keep settings minimal:
 
 - Launch at login
-- Show copy confirmation
+- Play a sound after copying
 - Default style
 - Default amount
 - Hide Settings and Quit unless Option is held (off by default, decision D013)

@@ -37,7 +37,7 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle("Show confirmation after copying", isOn: $model.showsCopyConfirmation)
+                Toggle("Play a sound after copying", isOn: $model.playsCopySound)
             } footer: {
                 Text("The menu bar icon briefly shows a checkmark. VoiceOver announces copies either way.")
                     .font(.callout)

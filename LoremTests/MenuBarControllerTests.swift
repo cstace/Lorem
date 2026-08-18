@@ -132,17 +132,47 @@ struct MenuBarControllerTests {
         #expect(sentenceIndex < separatorIndex && separatorIndex < headerIndex)
     }
 
-    @Test("The copy confirmation cannot change the status item's width")
-    func confirmationKeepsTheMenuBarStill() {
-        let (idle, confirmed) = MenuBarController.statusImages
+    @Test("Copying plays the confirmation sound")
+    func copyPlaysASound() throws {
+        let sound = SoundSpy()
+        let model = Self.makeModel()
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {}, sound: sound)
 
-        // A variableLength status item is as wide as its image, so a size
-        // change here shoves every menu bar icon to its left sideways for the
-        // second the confirmation is showing.
-        #expect(idle.size == confirmed.size)
-        #expect(idle.size.width > 0)
-        #expect(idle.isTemplate, "a non-template image would not tint for light and dark")
-        #expect(confirmed.isTemplate)
+        controller.menuNeedsUpdate(controller.menu)
+        let index = try #require(controller.menu.items.firstIndex(where: { $0.title == "Copy New" }))
+        controller.menu.performActionForItem(at: index)
+
+        #expect(sound.playCount == 1)
+    }
+
+    @Test("Switching the preference off silences the sound but not VoiceOver")
+    func soundFollowsThePreference() throws {
+        let sound = SoundSpy()
+        let model = Self.makeModel()
+        model.playsCopySound = false
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {}, sound: sound)
+
+        controller.menuNeedsUpdate(controller.menu)
+        let index = try #require(controller.menu.items.firstIndex(where: { $0.title == "Copy New" }))
+        controller.menu.performActionForItem(at: index)
+
+        // The copy still happened; only the audible confirmation is withheld.
+        #expect(sound.playCount == 0)
+        #expect(model.lastCopied != nil)
+    }
+
+    @Test("The menu bar symbol never changes")
+    func symbolIsConstant() throws {
+        let model = Self.makeModel()
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {}, sound: SoundSpy())
+
+        let before = try #require(controller.statusImage)
+        _ = model.copy()
+        let after = try #require(controller.statusImage)
+
+        // A checkmark used to replace the symbol here, which moved every icon
+        // to its left while it was up (decision D019).
+        #expect(before === after)
     }
 
     @Test("The menu title shows the current selection without opening a submenu")

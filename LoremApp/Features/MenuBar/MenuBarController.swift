@@ -25,72 +25,27 @@ final class MenuBarController: NSObject {
     /// Internal so tests can check the attach and detach cycle.
     var attachedMenu: NSMenu? { statusItem.menu }
 
+    /// The symbol currently shown, so a test can hold it constant across a copy.
+    var statusImage: NSImage? { statusItem.button?.image }
+
     /// Items revealed only while the Option key is held.
     private var optionRevealedItems: [NSMenuItem] = []
     private var modifierPollTimer: Timer?
-    private var confirmationTask: Task<Void, Never>?
 
     private static let symbolName = "text.alignleft"
-    private static let confirmationSymbolName = "checkmark"
 
-    /// The idle symbol and the copy confirmation, drawn onto one canvas size.
-    ///
-    /// The status item is `variableLength`, so its width follows its image.
-    /// Swapping a 16pt-wide symbol for a 13pt-wide tick therefore narrows the
-    /// item for the second the confirmation is up, and every icon to its left
-    /// slides across and back. Padding both to the larger of the two sizes
-    /// keeps the footprint still, so only the glyph changes.
-    ///
-    /// Neither carries an `accessibilityDescription`, deliberately. The button
-    /// has an explicit accessibility label, and a description on the
-    /// confirmation image risks VoiceOver announcing the change on its own,
-    /// on top of the announcement `confirmCopy(of:)` already posts. Apple does
-    /// not document whether it does, so the duplicate is avoided rather than
-    /// risked. Verify with VoiceOver before adding one back.
-    ///
-    /// Internal rather than private so a test can hold the sizes to account.
-    static let statusImages: (idle: NSImage, confirmed: NSImage) = {
-        let idle = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)
-        let confirmed = NSImage(systemSymbolName: confirmationSymbolName, accessibilityDescription: nil)
-
-        let canvas = NSSize(
-            width: max(idle?.size.width ?? 0, confirmed?.size.width ?? 0),
-            height: max(idle?.size.height ?? 0, confirmed?.size.height ?? 0)
-        )
-
-        return (padded(idle, to: canvas), padded(confirmed, to: canvas))
-    }()
-
-    /// Centres a symbol on a fixed canvas, leaving it a template image so the
-    /// menu bar still tints it for light and dark.
-    private static func padded(_ image: NSImage?, to size: NSSize) -> NSImage {
-        let canvas = NSImage(size: size)
-        guard let image, size.width > 0, size.height > 0 else {
-            canvas.isTemplate = true
-            return canvas
-        }
-
-        canvas.lockFocus()
-        image.draw(
-            at: NSPoint(x: (size.width - image.size.width) / 2,
-                        y: (size.height - image.size.height) / 2),
-            from: .zero,
-            operation: .sourceOver,
-            fraction: 1
-        )
-        canvas.unlockFocus()
-        canvas.isTemplate = true
-        return canvas
-    }
+    private let sound: any SoundPlaying
 
     init(
         model: AppModel,
         openLibrary: @escaping () -> Void,
-        openSettings: @escaping () -> Void
+        openSettings: @escaping () -> Void,
+        sound: any SoundPlaying = SystemSoundService()
     ) {
         self.model = model
         self.openLibrary = openLibrary
         self.openSettings = openSettings
+        self.sound = sound
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
 
@@ -120,7 +75,8 @@ final class MenuBarController: NSObject {
     private func configureStatusItem() {
         guard let button = statusItem.button else { return }
 
-        button.image = Self.statusImages.idle
+        button.image = NSImage(systemSymbolName: Self.symbolName, accessibilityDescription: nil)
+        button.image?.isTemplate = true
         button.setAccessibilityLabel("Lorem")
 
     }
@@ -272,30 +228,24 @@ final class MenuBarController: NSObject {
 
     // MARK: - Copy confirmation
 
-    /// Briefly swaps the menu bar symbol for a checkmark, and tells VoiceOver.
-    /// A symbol swap rather than an animation, so Reduce Motion needs no
-    /// special case.
+    /// Plays a short sound and tells VoiceOver. Nothing on screen changes.
+    ///
+    /// The menu bar symbol used to swap to a checkmark for a second. It is gone
+    /// (decision D019): the Human Interface Guidelines reserve confirmation for
+    /// actions significant enough that success is worth reporting, and a
+    /// clipboard write is not one — while a sound is how macOS itself marks a
+    /// discrete action finishing, as it does for sending mail or taking a
+    /// screenshot.
     private func confirmCopy(
         of result: GeneratedText,
         announcement: String? = nil
     ) {
         // The announcement is not part of the preference: switching off the
-        // visual confirmation must not take VoiceOver's feedback with it.
+        // sound must not take VoiceOver's feedback with it.
         announce(announcement ?? "Copied \(result.amount.displayName) to the clipboard")
 
-        guard model.showsCopyConfirmation else { return }
-
-        confirmationTask?.cancel()
-        confirmationTask = Task { [weak self] in
-            guard let self, let button = self.statusItem.button else { return }
-
-            button.image = Self.statusImages.confirmed
-
-            try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled else { return }
-
-            button.image = Self.statusImages.idle
-        }
+        guard model.playsCopySound else { return }
+        sound.playCopyConfirmation()
     }
 
     private func announce(_ message: String) {

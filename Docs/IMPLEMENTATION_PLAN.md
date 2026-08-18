@@ -41,7 +41,7 @@ Deliverables:
 - Copy
 - Regenerate
 - Remembered selection
-- Subtle copy confirmation
+- Subtle copy confirmation (a sound, per D019)
 - Open Lorem action
 
 Success condition:
@@ -103,7 +103,7 @@ Custom styles survive relaunch and can be moved between installations.
 Deliverables:
 
 - Launch at login using ServiceManagement
-- Copy confirmation preference
+- Copy sound preference
 - Default style
 - Default amount
 - Native menu commands and keyboard shortcuts

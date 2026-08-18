@@ -16,7 +16,7 @@ Hunt specifically for:
 
 - Menu fidelity: standard menu rows, native section headers, separators and checkmarks in the amount menu; a custom card layout where standard rows would feel more native is a finding by the kit's own words.
 - Window fidelity: standard `NavigationSplitView` with native sidebar width, system materials and a standard toolbar; anything drifting toward a bespoke design tool.
-- Copy confirmation as a native transient treatment, never a web-style toast, and never stealing focus.
+- Copy confirmation as a sound only (decision D019). The menu bar symbol must not change, and there must be no toast, badge or overlay. Never steals focus.
 - The menu bar symbol tested at menu bar scale, from the SF Symbols candidates in the design doc.
 - Accessibility per `Docs/ACCEPTANCE_CRITERIA.md`: every icon-only control labelled, VoiceOver announcing current style and amount, focus order following visual order, full keyboard operation, Reduce Motion respected.
 

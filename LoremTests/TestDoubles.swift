@@ -37,3 +37,13 @@ func withPasteboardRestored<T>(_ body: () throws -> T) rethrows -> T {
 
     return try body()
 }
+
+/// Records confirmation sounds instead of making a noise during tests.
+@MainActor
+final class SoundSpy: SoundPlaying {
+    private(set) var playCount = 0
+
+    func playCopyConfirmation() {
+        playCount += 1
+    }
+}
