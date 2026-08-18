@@ -41,10 +41,17 @@ final class MenuBarController: NSObject {
     /// slides across and back. Padding both to the larger of the two sizes
     /// keeps the footprint still, so only the glyph changes.
     ///
+    /// Neither carries an `accessibilityDescription`, deliberately. The button
+    /// has an explicit accessibility label, and a description on the
+    /// confirmation image risks VoiceOver announcing the change on its own,
+    /// on top of the announcement `confirmCopy(of:)` already posts. Apple does
+    /// not document whether it does, so the duplicate is avoided rather than
+    /// risked. Verify with VoiceOver before adding one back.
+    ///
     /// Internal rather than private so a test can hold the sizes to account.
     static let statusImages: (idle: NSImage, confirmed: NSImage) = {
-        let idle = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Lorem")
-        let confirmed = NSImage(systemSymbolName: confirmationSymbolName, accessibilityDescription: "Copied")
+        let idle = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)
+        let confirmed = NSImage(systemSymbolName: confirmationSymbolName, accessibilityDescription: nil)
 
         let canvas = NSSize(
             width: max(idle?.size.width ?? 0, confirmed?.size.width ?? 0),
@@ -292,9 +299,16 @@ final class MenuBarController: NSObject {
     }
 
     private func announce(_ message: String) {
-        // Posted from the status item, not NSApp: VoiceOver drops
-        // announcements from an inactive application object, and an accessory
-        // app has no key window.
+        // Posted from the status item, not NSApp: VoiceOver drops announcements
+        // from an inactive application object, and an accessory app has no key
+        // window.
+        //
+        // Undocumented, and worth saying so. Apple's only sample posts from
+        // NSApp.mainWindow, which is nil here, and it never covers the
+        // accessory case. The same goes for .high: Apple defines the priority
+        // levels without describing what they do, so whether this interrupts
+        // speech in progress is unverified. Both were arrived at empirically
+        // and want a pass with VoiceOver actually running.
         NSAccessibility.post(
             element: (statusItem.button as Any?) ?? (NSApp as Any),
             notification: .announcementRequested,

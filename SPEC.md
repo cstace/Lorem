@@ -93,7 +93,7 @@ Selecting Copy:
 1. Generates fresh text using the active style and amount
 2. Writes it to the system clipboard
 3. Stores it as the most recently copied result
-4. Shows subtle native feedback
+4. Shows subtle feedback (see decision D019 — this is Lorem's own invention, not a platform affordance)
 
 ### Regenerate
 

@@ -112,4 +112,10 @@ The library's empty states still use `paragraphsign`.
 
 Use only platform-default transitions and feedback.
 
-Copy confirmation may briefly replace the Copy label or show a native transient confirmation. Avoid toast systems that feel imported from the web.
+Copy confirmation briefly swaps the menu bar symbol for a checkmark. Avoid toast
+systems that feel imported from the web.
+
+This line previously offered two other options, both wrong. "Briefly replace the
+Copy label" is unreachable: the menu closes the moment the command is chosen, so
+there is no label left to replace. "A native transient confirmation" does not
+exist — macOS ships no public affordance for this, as decision D019 records.
