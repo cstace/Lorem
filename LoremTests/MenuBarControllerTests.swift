@@ -132,6 +132,19 @@ struct MenuBarControllerTests {
         #expect(sentenceIndex < separatorIndex && separatorIndex < headerIndex)
     }
 
+    @Test("The copy confirmation cannot change the status item's width")
+    func confirmationKeepsTheMenuBarStill() {
+        let (idle, confirmed) = MenuBarController.statusImages
+
+        // A variableLength status item is as wide as its image, so a size
+        // change here shoves every menu bar icon to its left sideways for the
+        // second the confirmation is showing.
+        #expect(idle.size == confirmed.size)
+        #expect(idle.size.width > 0)
+        #expect(idle.isTemplate, "a non-template image would not tint for light and dark")
+        #expect(confirmed.isTemplate)
+    }
+
     @Test("The menu title shows the current selection without opening a submenu")
     func menuTitlesCarryCurrentSelection() throws {
         let model = Self.makeModel()

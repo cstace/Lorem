@@ -33,6 +33,49 @@ final class MenuBarController: NSObject {
     private static let symbolName = "text.word.spacing"
     private static let confirmationSymbolName = "checkmark"
 
+    /// The idle symbol and the copy confirmation, drawn onto one canvas size.
+    ///
+    /// The status item is `variableLength`, so its width follows its image.
+    /// Swapping a 16pt-wide symbol for a 13pt-wide tick therefore narrows the
+    /// item for the second the confirmation is up, and every icon to its left
+    /// slides across and back. Padding both to the larger of the two sizes
+    /// keeps the footprint still, so only the glyph changes.
+    ///
+    /// Internal rather than private so a test can hold the sizes to account.
+    static let statusImages: (idle: NSImage, confirmed: NSImage) = {
+        let idle = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Lorem")
+        let confirmed = NSImage(systemSymbolName: confirmationSymbolName, accessibilityDescription: "Copied")
+
+        let canvas = NSSize(
+            width: max(idle?.size.width ?? 0, confirmed?.size.width ?? 0),
+            height: max(idle?.size.height ?? 0, confirmed?.size.height ?? 0)
+        )
+
+        return (padded(idle, to: canvas), padded(confirmed, to: canvas))
+    }()
+
+    /// Centres a symbol on a fixed canvas, leaving it a template image so the
+    /// menu bar still tints it for light and dark.
+    private static func padded(_ image: NSImage?, to size: NSSize) -> NSImage {
+        let canvas = NSImage(size: size)
+        guard let image, size.width > 0, size.height > 0 else {
+            canvas.isTemplate = true
+            return canvas
+        }
+
+        canvas.lockFocus()
+        image.draw(
+            at: NSPoint(x: (size.width - image.size.width) / 2,
+                        y: (size.height - image.size.height) / 2),
+            from: .zero,
+            operation: .sourceOver,
+            fraction: 1
+        )
+        canvas.unlockFocus()
+        canvas.isTemplate = true
+        return canvas
+    }
+
     init(
         model: AppModel,
         openLibrary: @escaping () -> Void,
@@ -70,11 +113,7 @@ final class MenuBarController: NSObject {
     private func configureStatusItem() {
         guard let button = statusItem.button else { return }
 
-        button.image = NSImage(
-            systemSymbolName: Self.symbolName,
-            accessibilityDescription: "Lorem"
-        )
-        button.image?.isTemplate = true
+        button.image = Self.statusImages.idle
         button.setAccessibilityLabel("Lorem")
 
     }
@@ -243,20 +282,12 @@ final class MenuBarController: NSObject {
         confirmationTask = Task { [weak self] in
             guard let self, let button = self.statusItem.button else { return }
 
-            button.image = NSImage(
-                systemSymbolName: Self.confirmationSymbolName,
-                accessibilityDescription: "Copied"
-            )
-            button.image?.isTemplate = true
+            button.image = Self.statusImages.confirmed
 
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
 
-            button.image = NSImage(
-                systemSymbolName: Self.symbolName,
-                accessibilityDescription: "Lorem"
-            )
-            button.image?.isTemplate = true
+            button.image = Self.statusImages.idle
         }
     }
 
