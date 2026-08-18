@@ -97,9 +97,12 @@ Possible menu bar symbol directions:
 
 Test at menu bar scale before choosing.
 
-Chosen: `paragraphsign`. Five candidates were rendered at 18pt in light and dark
-before deciding; the comparison sheet is in `dev-tools/reference`, and the
-reasoning is recorded as decision D016.
+Chosen: `text.word.spacing` for the menu bar item. It replaced `paragraphsign`,
+which had replaced `text.alignleft`. Every change was rendered at 18pt in light
+and dark before deciding; both comparison sheets are in `dev-tools/reference`,
+and the reasoning is recorded as decision D016.
+
+The library's empty states still use `paragraphsign`.
 
 ## Motion
 

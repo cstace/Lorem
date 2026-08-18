@@ -30,7 +30,7 @@ final class MenuBarController: NSObject {
     private var modifierPollTimer: Timer?
     private var confirmationTask: Task<Void, Never>?
 
-    private static let symbolName = "paragraphsign"
+    private static let symbolName = "text.word.spacing"
     private static let confirmationSymbolName = "checkmark"
 
     init(

@@ -144,9 +144,9 @@ Generated text reaches the clipboard as plain text and carries no font, so this 
 
 Supersedes a version that offered Safari Reader's full curation — nine typefaces and four colourways. It worked, but it was more apparatus than a small utility needs, and several of those faces are optional installs whose absence had to be handled. Bundling them was never an option: Athelas, Iowan Old Style and Seravek are licensed by Apple for use as installed system fonts, Georgia and Times New Roman are Microsoft's and Palatino is Linotype's, so none may be redistributed inside a third-party app — and `Docs/DESIGN_SYSTEM.md` forbids bundling fonts regardless.
 
-## D016: The menu bar symbol is the pilcrow
+## D016: The menu bar symbol is `text.word.spacing`
 
-`paragraphsign`, used for the menu bar item and the library's empty states.
+`text.word.spacing` for the menu bar item. `paragraphsign` remains in the library's empty states.
 
 Reason:
 
@@ -183,3 +183,15 @@ An earlier form of this decision put the subtitle only in the secondary menu, so
 Consequence:
 
 Keeping Copy Previous in the primary menu is a deliberate departure from `SPEC.md`, which listed it only under the secondary menu; the specification has been updated to match rather than left to drift. `D005` describes the same stored result under its old name. The subtitle is truncated to roughly forty characters at a word boundary and collapsed to a single line, so a five-paragraph result cannot widen the menu, and it is left absent rather than blank while there is nothing to restore, because a disabled row with an empty second line reads as a rendering fault.
+
+### Amendment, August 2026
+
+The menu bar symbol is now `text.word.spacing`. The pilcrow was compared against it at 18pt in light and dark first, on the same terms as the original five; the sheet is `Menu Bar Symbol Pilcrow Versus Word Spacing.png` in `dev-tools/reference`.
+
+Reason:
+
+Owner preference. `text.word.spacing` reads as a block of text rather than a typographic mark, which is closer to what the app produces.
+
+Worth recording against it, since the original decision turned on exactly this point: at menu bar size it has the same family resemblance to a text-formatting control that got `text.alignleft` rejected. That objection was heard and overruled, rather than missed.
+
+The library's empty states keep `paragraphsign`, so the two are no longer the same symbol.
