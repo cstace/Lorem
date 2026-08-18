@@ -119,6 +119,17 @@ struct MenuBarControllerTests {
 
         // No custom amount control of any kind (decision D003).
         #expect(selectable.count == 9)
+
+        // A rule divides the two groups, as the Apple menu's Recent Items
+        // submenu divides Applications from Documents.
+        let separator = submenu.items.firstIndex(where: \.isSeparatorItem)
+        let paragraphsHeader = submenu.items.firstIndex(where: { $0.isSectionHeader && $0.title == "Paragraphs" })
+        let lastSentence = submenu.items.firstIndex(where: { $0.title == "4 sentences" })
+
+        let separatorIndex = try #require(separator)
+        let headerIndex = try #require(paragraphsHeader)
+        let sentenceIndex = try #require(lastSentence)
+        #expect(sentenceIndex < separatorIndex && separatorIndex < headerIndex)
     }
 
     @Test("The menu title shows the current selection without opening a submenu")
