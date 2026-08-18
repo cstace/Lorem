@@ -97,10 +97,14 @@ Possible menu bar symbol directions:
 
 Test at menu bar scale before choosing.
 
-Chosen: `text.word.spacing` for the menu bar item. It replaced `paragraphsign`,
-which had replaced `text.alignleft`. Every change was rendered at 18pt in light
-and dark before deciding; both comparison sheets are in `dev-tools/reference`,
-and the reasoning is recorded as decision D016.
+Chosen: `text.alignleft` for the menu bar item, after a round trip —
+`text.alignleft`, then `paragraphsign`, then `text.word.spacing`, then back.
+Every change was rendered at 18pt in light and dark before deciding; the
+comparison sheets are in `dev-tools/reference`, and the reasoning is recorded as
+decision D016.
+
+Intended successor: `text.menu`, once macOS 27 is the minimum deployment target.
+It is a 2026 symbol and returns nil on macOS 26, so it cannot be used yet.
 
 The library's empty states still use `paragraphsign`.
 

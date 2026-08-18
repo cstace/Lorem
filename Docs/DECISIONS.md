@@ -144,9 +144,9 @@ Generated text reaches the clipboard as plain text and carries no font, so this 
 
 Supersedes a version that offered Safari Reader's full curation — nine typefaces and four colourways. It worked, but it was more apparatus than a small utility needs, and several of those faces are optional installs whose absence had to be handled. Bundling them was never an option: Athelas, Iowan Old Style and Seravek are licensed by Apple for use as installed system fonts, Georgia and Times New Roman are Microsoft's and Palatino is Linotype's, so none may be redistributed inside a third-party app — and `Docs/DESIGN_SYSTEM.md` forbids bundling fonts regardless.
 
-## D016: The menu bar symbol is `text.word.spacing`
+## D016: The menu bar symbol is `text.alignleft`
 
-`text.word.spacing` for the menu bar item. `paragraphsign` remains in the library's empty states.
+`text.alignleft` for the menu bar item. `paragraphsign` remains in the library's empty states.
 
 Reason:
 
@@ -195,3 +195,17 @@ Owner preference. `text.word.spacing` reads as a block of text rather than a typ
 Worth recording against it, since the original decision turned on exactly this point: at menu bar size it has the same family resemblance to a text-formatting control that got `text.alignleft` rejected. That objection was heard and overruled, rather than missed.
 
 The library's empty states keep `paragraphsign`, so the two are no longer the same symbol.
+
+### Second amendment, August 2026
+
+The menu bar symbol is `text.alignleft`, which is where this decision started before the pilcrow replaced it.
+
+Reason:
+
+Owner preference again, after `text.word.spacing` was lived with and did not settle. This reverses the original objection recorded above — that `text.alignleft` reads as a text-alignment control of the sort the system itself uses. That objection stands as a description of the symbol; it simply lost to preference on a second look, which is a legitimate way for a taste question to end.
+
+The actual target is `text.menu`: three lines of decreasing length, which reads as a menu of text rather than as an alignment control, and answers the original objection outright. It cannot be used yet. SF Symbols records it as a 2026 symbol, and 2026 maps to macOS 27.0, so `NSImage(systemSymbolName:)` returns nil on macOS 26 and the status item would have no image at all. It is absent from `/System/Library/CoreServices/CoreGlyphs.bundle` on 26.5.2 for the same reason.
+
+Consequence:
+
+Switch to `text.menu` when macOS 27 becomes the minimum deployment target. Adopting it early behind an availability check was considered and rejected: `AGENTS.md` rules out speculative architecture, and until 27 ships every user would see the fallback anyway, so the second code path would buy nothing.
