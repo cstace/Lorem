@@ -229,3 +229,25 @@ Consequence:
 An earlier version of this decision kept the checkmark and recorded it as a deliberate departure from an undocumented area. That is superseded. Nothing on screen now reports a copy, which is the documented macOS default; the sound is the only addition. The preference is the hedge for anyone who works in silence, and `SystemSoundService.soundName` is the one place the sound is chosen.
 
 Not established: whether the announcement reaches VoiceOver from an accessory app with no main window, on both the menu and secondary-click paths, and whether `.high` priority interrupts speech. Apple documents neither. Both want a pass with VoiceOver actually running.
+
+## D020: Option turns a choice into a command
+
+Holding Option in the Style or Amount submenu replaces every row with an imperative twin — `2 paragraphs` becomes `Copy 2 paragraphs`, `Hipster` becomes `Copy using Hipster` — which sets the value and copies in one click.
+
+Reason:
+
+Changing the amount closed the menu without copying, so getting three paragraphs meant opening the menu, choosing, watching it close, opening it again and pressing Copy New. The second trip was pure overhead: the only reason to change the amount is to copy that amount.
+
+Copying on the plain click was rejected. Those rows carry checkmarks, persist across launches and have a default in Settings, so they are settings, and a setting that silently overwrites the clipboard is the same hazard already recorded against acting on a secondary click — someone opening the submenu to see what is currently set would lose their clipboard for looking. Apple's own selection rows behave the same way: Finder's Sort By, text encoding menus and input pickers set, they do not act.
+
+The modifier resolves it without choosing. Alternate menu items are a first-class macOS idiom — Close Window becomes Close All Windows under Option — and `NSMenuItem.isAlternate` is AppKit's own mechanism for it, so the swap needs no polling timer, unlike the Option-revealed Settings and Quit rows in D013, which appear and disappear rather than replacing a sibling. The plain path is untouched, so nothing became less safe and nothing became unreachable.
+
+Verified rather than assumed: every documented example of `isAlternate` pairs it with a real keyboard shortcut, and these rows have none. A standalone probe confirmed that alternates with empty key equivalents do swap correctly inside a submenu on macOS 26; the captures are `Alternates Plain.png` and `Alternates With Option.png` in `dev-tools/reference`, and the probe is kept as `dev-tools/scripts/alternate-item-probe.swift`.
+
+Consequence:
+
+The alternates carry no checkmark. A tick means "this is the current setting" and these rows are commands, so a ticked `Copy 2 paragraphs` would read as the command being switched on. Nothing is lost by leaving it off: the parent row still reads `Amount: 2 paragraphs` and does not change with the modifier.
+
+They also set the value rather than copying at it transiently, so the remembered selection can never disagree with what was just put on the clipboard.
+
+The submenu widens slightly while Option is held, since the imperative titles are longer. Apple's own alternates do the same.

@@ -93,7 +93,10 @@ struct MenuBarControllerTests {
         let styleItem = try #require(menu.items.first { $0.title.hasPrefix("Style:") })
         let submenu = try #require(styleItem.submenu)
 
-        #expect(submenu.items.map(\.title) == ["Classic Lorem Ipsum", "Plain English"])
+        // Alternates are interleaved with their twins (D020); the plain rows
+        // are what this test is about.
+        let plain = submenu.items.filter { !$0.isAlternate }
+        #expect(plain.map(\.title) == ["Classic Lorem Ipsum", "Plain English"])
         #expect(submenu.items.filter { $0.state == .on }.count == 1)
 
         let checked = try #require(submenu.items.first { $0.state == .on })
@@ -107,7 +110,7 @@ struct MenuBarControllerTests {
         let amountItem = try #require(menu.items.first { $0.title.hasPrefix("Amount:") })
         let submenu = try #require(amountItem.submenu)
 
-        let selectable = submenu.items.filter { $0.representedObject != nil }
+        let selectable = submenu.items.filter { $0.representedObject != nil && !$0.isAlternate }
         #expect(selectable.map(\.title) == [
             "1 sentence", "2 sentences", "3 sentences", "4 sentences",
             "1 paragraph", "2 paragraphs", "3 paragraphs", "4 paragraphs", "5 paragraphs",
@@ -173,6 +176,75 @@ struct MenuBarControllerTests {
         // A checkmark used to replace the symbol here, which moved every icon
         // to its left while it was up (decision D019).
         #expect(before === after)
+    }
+
+    // MARK: - Option-held copy variants (decision D020)
+
+    @Test("Every amount row has an Option twin that copies")
+    func amountRowsHaveCopyAlternates() throws {
+        let menu = Self.makeMenu(model: Self.makeModel())
+        let submenu = try #require(menu.items.first { $0.title.hasPrefix("Amount:") }?.submenu)
+
+        let alternates = submenu.items.filter(\.isAlternate)
+        #expect(alternates.map(\.title) == [
+            "Copy 1 sentence", "Copy 2 sentences", "Copy 3 sentences", "Copy 4 sentences",
+            "Copy 1 paragraph", "Copy 2 paragraphs", "Copy 3 paragraphs",
+            "Copy 4 paragraphs", "Copy 5 paragraphs",
+        ])
+
+        for alternate in alternates {
+            // AppKit only swaps the pair when the mask differs from its twin's.
+            #expect(alternate.keyEquivalentModifierMask == [.option])
+            #expect(alternate.keyEquivalent.isEmpty)
+
+            // A tick means "current setting"; these are commands (D020).
+            #expect(alternate.state == .off)
+        }
+    }
+
+    @Test("Each alternate immediately follows the row it replaces")
+    func alternatesFollowTheirTwins() throws {
+        let menu = Self.makeMenu(model: Self.makeModel())
+        let submenu = try #require(menu.items.first { $0.title.hasPrefix("Amount:") }?.submenu)
+
+        for (index, item) in submenu.items.enumerated() where item.isAlternate {
+            // AppKit ignores an alternate that does not sit directly after its
+            // twin, and it would then show as a second, permanent row.
+            let twin = try #require(index > 0 ? submenu.items[index - 1] : nil)
+            #expect(twin.isAlternate == false)
+            #expect(item.title == "Copy \(twin.title)")
+        }
+    }
+
+    @Test("Styles get Option twins too, worded so they read as commands")
+    func styleRowsHaveCopyAlternates() throws {
+        let menu = Self.makeMenu(model: Self.makeModel())
+        let submenu = try #require(menu.items.first { $0.title.hasPrefix("Style:") }?.submenu)
+
+        let alternates = submenu.items.filter(\.isAlternate)
+        #expect(alternates.isEmpty == false)
+        for alternate in alternates {
+            #expect(alternate.title.hasPrefix("Copy using "))
+            #expect(alternate.keyEquivalentModifierMask == [.option])
+        }
+    }
+
+    @Test("The Option twin changes the amount and copies in one click")
+    func alternateSetsAndCopies() throws {
+        let sound = SoundSpy()
+        let model = Self.makeModel()
+        model.selectedAmount = .sentences(1)
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {}, sound: sound)
+        controller.menuNeedsUpdate(controller.menu)
+
+        let submenu = try #require(controller.menu.items.first { $0.title.hasPrefix("Amount:") }?.submenu)
+        let index = try #require(submenu.items.firstIndex { $0.title == "Copy 3 paragraphs" })
+        submenu.performActionForItem(at: index)
+
+        // Both halves: the remembered amount moves, and the clipboard gets it.
+        #expect(model.selectedAmount == .paragraphs(3))
+        #expect(model.lastCopied?.amount == .paragraphs(3))
+        #expect(sound.playCount == 1)
     }
 
     @Test("The menu title shows the current selection without opening a submenu")

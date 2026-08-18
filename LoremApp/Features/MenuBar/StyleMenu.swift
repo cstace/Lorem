@@ -3,7 +3,12 @@ import AppKit
 /// Builds the Style submenu: one checkable item per enabled style.
 enum StyleMenu {
     @MainActor
-    static func makeItem(model: AppModel, target: AnyObject, action: Selector) -> NSMenuItem {
+    static func makeItem(
+        model: AppModel,
+        target: AnyObject,
+        action: Selector,
+        alternateAction: Selector
+    ) -> NSMenuItem {
         let styles = model.enabledStyles
         let currentName = model.selectedStyle?.name
 
@@ -22,6 +27,15 @@ enum StyleMenu {
             styleItem.representedObject = style.id
             styleItem.state = style.id == model.selectedStyleID ? .on : .off
             submenu.addItem(styleItem)
+
+            // "Copy Hipster" would read as copying the word; "using" keeps it
+            // about the style the text is generated from.
+            submenu.addItem(MenuBuilder.makeAlternate(
+                title: "Copy using \(style.name)",
+                representing: style.id,
+                target: target,
+                action: alternateAction
+            ))
         }
 
         if styles.isEmpty {

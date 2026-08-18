@@ -133,6 +133,8 @@ final class MenuBarController: NSObject {
         MenuBuilder.Actions(
             selectStyle: #selector(selectStyle(_:)),
             selectAmount: #selector(selectAmount(_:)),
+            selectStyleAndCopy: #selector(selectStyleAndCopy(_:)),
+            selectAmountAndCopy: #selector(selectAmountAndCopy(_:)),
             copy: #selector(copyText),
             copyAgain: #selector(copyAgain),
             openLibrary: #selector(openLibraryWindow),
@@ -193,6 +195,19 @@ final class MenuBarController: NSObject {
             return
         }
         model.selectedAmount = amount
+    }
+
+    /// Option-held variants. They set the value exactly as the plain rows do and
+    /// then copy, so the remembered selection never disagrees with what was just
+    /// put on the clipboard (decision D020).
+    @objc private func selectAmountAndCopy(_ sender: NSMenuItem) {
+        selectAmount(sender)
+        copyText()
+    }
+
+    @objc private func selectStyleAndCopy(_ sender: NSMenuItem) {
+        selectStyle(sender)
+        copyText()
     }
 
     @objc private func copyText() {

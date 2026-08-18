@@ -86,6 +86,11 @@ The amount menu is grouped into two sections.
 
 There is no custom option, stepper or advanced amount control in v1.
 
+Holding Option in either submenu turns each row into a command — "2 paragraphs"
+becomes "Copy 2 paragraphs", "Hipster" becomes "Copy using Hipster" — which sets
+the value and copies in one click (decision D020). Without the modifier the rows
+only set the value, as they always have.
+
 ### Copy
 
 Selecting Copy:

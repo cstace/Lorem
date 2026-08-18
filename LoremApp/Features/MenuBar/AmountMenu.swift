@@ -4,7 +4,12 @@ import AppKit
 /// under Sentences and Paragraphs headers.
 enum AmountMenu {
     @MainActor
-    static func makeItem(model: AppModel, target: AnyObject, action: Selector) -> NSMenuItem {
+    static func makeItem(
+        model: AppModel,
+        target: AnyObject,
+        action: Selector,
+        alternateAction: Selector
+    ) -> NSMenuItem {
         let item = NSMenuItem(
             title: "Amount: \(model.selectedAmount.displayName)",
             action: nil,
@@ -18,7 +23,8 @@ enum AmountMenu {
             to: submenu,
             model: model,
             target: target,
-            action: action
+            action: action,
+            alternateAction: alternateAction
         )
         // Apple pairs a section header with a rule rather than relying on the
         // header alone — the Apple menu's own Recent Items submenu separates
@@ -31,7 +37,8 @@ enum AmountMenu {
             to: submenu,
             model: model,
             target: target,
-            action: action
+            action: action,
+            alternateAction: alternateAction
         )
 
         item.submenu = submenu
@@ -45,7 +52,8 @@ enum AmountMenu {
         to menu: NSMenu,
         model: AppModel,
         target: AnyObject,
-        action: Selector
+        action: Selector,
+        alternateAction: Selector
     ) {
         menu.addItem(.sectionHeader(title: title))
 
@@ -55,6 +63,13 @@ enum AmountMenu {
             amountItem.representedObject = amount.rawValue
             amountItem.state = amount == model.selectedAmount ? .on : .off
             menu.addItem(amountItem)
+
+            menu.addItem(MenuBuilder.makeAlternate(
+                title: "Copy \(amount.displayName)",
+                representing: amount.rawValue,
+                target: target,
+                action: alternateAction
+            ))
         }
     }
 }

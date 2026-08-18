@@ -10,6 +10,9 @@ enum MenuBuilder {
     struct Actions {
         let selectStyle: Selector
         let selectAmount: Selector
+        /// Option-held variants: choose the value and copy in one click.
+        let selectStyleAndCopy: Selector
+        let selectAmountAndCopy: Selector
         let copy: Selector
         let copyAgain: Selector
         let openLibrary: Selector
@@ -29,8 +32,18 @@ enum MenuBuilder {
     ) -> [NSMenuItem] {
         menu.removeAllItems()
 
-        menu.addItem(StyleMenu.makeItem(model: model, target: target, action: actions.selectStyle))
-        menu.addItem(AmountMenu.makeItem(model: model, target: target, action: actions.selectAmount))
+        menu.addItem(StyleMenu.makeItem(
+            model: model,
+            target: target,
+            action: actions.selectStyle,
+            alternateAction: actions.selectStyleAndCopy
+        ))
+        menu.addItem(AmountMenu.makeItem(
+            model: model,
+            target: target,
+            action: actions.selectAmount,
+            alternateAction: actions.selectAmountAndCopy
+        ))
 
         menu.addItem(.separator())
 
@@ -100,6 +113,34 @@ enum MenuBuilder {
         let revealed = [separator, settingsItem, quitItem]
         setVisible(NSEvent.modifierFlags.contains(.option), for: revealed)
         return revealed
+    }
+
+    /// The Option-held twin of a selection row: same position, imperative title.
+    ///
+    /// `isAlternate` is AppKit's own mechanism — the item must follow the one it
+    /// replaces, share its key equivalent, and differ by modifier mask, and the
+    /// system then swaps them as the modifier is held. That is why this needs no
+    /// polling timer, unlike the Option-revealed Settings and Quit rows (D013),
+    /// which appear and disappear rather than replacing a sibling.
+    ///
+    /// Deliberately carries no `.on` state. A checkmark means "this is the
+    /// current setting", and these rows are commands — a tick on "Copy 2
+    /// paragraphs" would read as the command being switched on. Nothing is lost:
+    /// the parent row still reads "Amount: 2 paragraphs" and does not change
+    /// with the modifier (decision D020).
+    @MainActor
+    static func makeAlternate(
+        title: String,
+        representing value: Any,
+        target: AnyObject,
+        action: Selector
+    ) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        item.target = target
+        item.representedObject = value
+        item.keyEquivalentModifierMask = [.option]
+        item.isAlternate = true
+        return item
     }
 
     /// Copy Previous, built identically wherever it appears.
