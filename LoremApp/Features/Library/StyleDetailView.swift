@@ -15,6 +15,9 @@ struct StyleDetailView: View {
 
     @State private var sentenceText: String = ""
 
+    /// Custom styles are read like any other until you ask to edit them.
+    @State private var isEditing = false
+
     /// The debounced save, cancelled and rescheduled as the user types.
     @State private var pendingCommit: Task<Void, Never>?
 
@@ -30,7 +33,14 @@ struct StyleDetailView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear(perform: load)
-        .onChange(of: style.id) { load() }
+        // No commit here: by the time this fires `style` is already the new
+        // selection, so committing would write the previous style's text into
+        // it. The pane is rebuilt per style anyway, and `onDisappear` saves the
+        // one being left.
+        .onChange(of: style.id) {
+            isEditing = false
+            load()
+        }
         .onChange(of: sentenceText) { scheduleCommit() }
         .onDisappear {
             pendingCommit?.cancel()
@@ -60,7 +70,7 @@ struct StyleDetailView: View {
 
     @ViewBuilder
     private var content: some View {
-        if style.isEditable {
+        if isEditing {
             // Composing keeps the system font: the preview typeface is for
             // reading libraries, not for writing them (D015).
             TextEditor(text: $sentenceText)
@@ -72,34 +82,63 @@ struct StyleDetailView: View {
                 .accessibilityLabel("Sentences, one per line")
                 .accessibilityHint("Each line becomes one sentence this style can generate.")
         } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Array(style.sentences.enumerated()), id: \.offset) { _, sentence in
-                        Text(sentence)
-                            .font(model.previewFont)
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                // One element holding plain children: VoiceOver reads the
-                // sentences rather than "Sentence 3 of 14" fourteen times over.
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Sentences in \(style.name)")
-                .frame(maxWidth: measure, alignment: .leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
-            }
-
-            Divider()
-
-            Text("Built-in styles can't be edited. Duplicate this one to make your own version.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+            specimen
         }
+
+        Divider()
+        footer
+    }
+
+    /// How a style reads, whoever wrote it.
+    ///
+    /// Custom styles used to sit in an open `TextEditor` permanently, so they
+    /// could never be read the way a built-in one could: no preview typeface,
+    /// no spacing between sentences, and the toolbar's font control silently
+    /// did nothing for them. D017 promises the two are identical but for
+    /// editability, and that promise only holds if editing is a mode rather
+    /// than a different pane (decision D025).
+    private var specimen: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array(style.sentences.enumerated()), id: \.offset) { _, sentence in
+                    Text(sentence)
+                        .font(model.previewFont)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            // One element holding plain children: VoiceOver reads the
+            // sentences rather than "Sentence 3 of 14" fourteen times over.
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Sentences in \(style.name)")
+            .frame(maxWidth: measure, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+        }
+    }
+
+    @ViewBuilder
+    private var footer: some View {
+        HStack {
+            if style.isEditable {
+                Text(isEditing ? "One sentence per line." : "\(style.sentences.count) sentences.")
+                Spacer()
+                Button(isEditing ? "Done" : "Edit Sentences") {
+                    if isEditing { commit() } else { load() }
+                    isEditing.toggle()
+                }
+                .keyboardShortcut(isEditing ? .defaultAction : .none)
+            } else {
+                Text("Built-in styles can't be edited. Duplicate this one to make your own version.")
+                Spacer()
+            }
+        }
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
     }
 
     /// Non-empty lines, trimmed. Nothing the user typed is discarded silently:
@@ -118,7 +157,7 @@ struct StyleDetailView: View {
     /// Waits for a pause in typing before saving, rather than a file per
     /// character.
     private func scheduleCommit() {
-        guard style.isEditable else { return }
+        guard style.isEditable, isEditing else { return }
 
         pendingCommit?.cancel()
         pendingCommit = Task {
@@ -128,8 +167,10 @@ struct StyleDetailView: View {
         }
     }
 
+    /// Only writes when there was an edit to write. Committing unconditionally
+    /// rewrote the file every time a style was merely looked at.
     private func commit() {
-        guard style.isEditable else { return }
+        guard style.isEditable, isEditing else { return }
 
         var updated = style
         updated.sentences = sentences

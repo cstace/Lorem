@@ -337,3 +337,21 @@ Consequence:
 An empty rename is treated as a cancel rather than as a rename to nothing, since a style with no name would be an unreachable blank row. Clicking away commits rather than discarding: the typing was deliberate and there is no undo for losing it.
 
 Built-in styles have no Rename in their context menu at all, rather than a disabled one — they are read-only by D006, and offering the command would imply otherwise.
+
+## D025: A custom style is read before it is edited
+
+Every style shows the same specimen, in the chosen preview typeface, with the same spacing. A custom style adds an Edit Sentences button in the footer, which swaps the specimen for the editor until Done.
+
+Reason:
+
+Custom styles sat in an open `TextEditor` permanently. That made the pane they appeared in a different pane: system font instead of the chosen typeface, no spacing between sentences, and the toolbar's font control silently doing nothing for exactly the styles the user had written themselves. Selecting between a built-in style and a custom one changed the window's character completely, which is what D017 exists to prevent — it promises the two are identical but for editability.
+
+That promise only holds if editing is a mode rather than a separate view. Font Book behaves this way: the specimen is for reading, and nothing is typed into it.
+
+D015 is unaffected and still applies. Composing keeps the system font, because the preview typeface is for reading libraries rather than writing them — but that now governs the editor rather than governing every custom style permanently.
+
+Consequence:
+
+Leaving a style leaves its editor, so the next selection is never presented mid-edit.
+
+Saving is gated on having edited. Before, the pane committed on disappear whether or not anything had changed, rewriting the file every time a style was merely looked at. It also committed when the selection changed, at which point the bound style is already the new one — so it would have written the previous style's sentences into the newly selected style. Neither was reachable in practice, because the pane is rebuilt per style, but both were waiting for the first refactor that removed the `.id()`.
