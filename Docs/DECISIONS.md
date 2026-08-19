@@ -301,3 +301,19 @@ Search and the New Style button moved from the sidebar to the style list, since 
 Selecting a style that the current category does not contain — after creating one, importing one, or an Export command aimed elsewhere — switches the category to reveal it, rather than leaving the selection invisible.
 
 The window's title now follows the selected category rather than staying "Lorem", which is a side effect of titling the column that way. Not yet decided whether to pin it.
+
+## D023: Prose sits under its label, not in the value column
+
+In the inspector, Description is laid out with its label above and the text beneath it, full width and left-aligned. Name, Kind and Sentences keep the ordinary form layout, with the value on the right.
+
+Reason:
+
+A form's right-hand column is for short, scannable values. The clean right edge is the whole point of it — the eye runs down a column of states and counts. Prose wrapped into that column produces a ragged *left* edge instead, and reading starts from the left, so every line begins somewhere different. It read as a rendering fault rather than as a layout.
+
+Apple splits the same way. Get Info keeps its comments field full width and left-aligned; System Settings gives explanatory text its own row rather than squeezing it into the value column, and reserves the right column for things like "On", "Automatic" or a number. So this is not a departure from the form idiom, it is the part of the idiom that governs length.
+
+Consequence:
+
+Both the editable and read-only forms stack, even though only the read-only one wrapped badly. D017 requires the inspector to hold its geometry as the selection moves between built-in and custom styles, and laying the two out differently would make the window change shape exactly as it used to.
+
+The editable field grows on a vertical axis, up to six lines, so a longer description grows downward rather than scrolling sideways inside one line.

@@ -19,15 +19,13 @@ struct StyleInspector: View {
                 if style.isEditable {
                     TextField("Name", text: $name)
                         .onSubmit(commit)
-
-                    TextField("Description", text: $description, prompt: Text("Optional"))
-                        .onSubmit(commit)
                 } else {
                     // A fixed value, not a control that happens to be
                     // unavailable — so it reads as a value and stays selectable.
                     LabeledContent("Name", value: style.name)
-                    LabeledContent("Description", value: style.description.isEmpty ? "—" : style.description)
                 }
+
+                description(for: style)
 
                 // Live for built-in styles too: whether a style appears in the
                 // menu bar is the user's choice even when its content is not.
@@ -58,6 +56,42 @@ struct StyleInspector: View {
             pendingCommit?.cancel()
             commit()
         }
+    }
+
+    /// Description sits under its label rather than beside it, in both the
+    /// editable and read-only forms.
+    ///
+    /// A form's right-hand column is for short, scannable values — Kind,
+    /// Sentences — where a clean right edge is the point. Prose wrapped into
+    /// that column leaves a ragged *left* edge, and reading starts from the
+    /// left, so every line begins somewhere different. Apple keeps long text
+    /// full width and left-aligned: Get Info's comments, System Settings'
+    /// explanatory rows (decision D023).
+    ///
+    /// Stacked in both forms deliberately. D017 requires the inspector to hold
+    /// its geometry as the selection moves between built-in and custom styles,
+    /// so laying the two out differently would make the window change shape.
+    @ViewBuilder
+    private func description(for style: TextStyle) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Description")
+
+            if style.isEditable {
+                // Vertical axis so a longer description grows downward instead
+                // of scrolling sideways inside a single line.
+                TextField("Description", text: $description, prompt: Text("Optional"), axis: .vertical)
+                    .labelsHidden()
+                    .lineLimit(1...6)
+                    .onSubmit(commit)
+            } else {
+                Text(style.description.isEmpty ? "—" : style.description)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
     }
 
     private var enabledBinding: Binding<Bool> {
