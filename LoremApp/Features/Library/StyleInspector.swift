@@ -16,19 +16,23 @@ struct StyleInspector: View {
     var body: some View {
         Form {
             Section {
-                if style.isEditable {
-                    TextField("Name", text: $name)
-                        .textFieldStyle(.roundedBorder)
-                        .onSubmit(commit)
-                } else {
-                    // `LabeledContent` is documented as taking a read-only *or*
-                    // a read-write value, so this is not "the read-only view" —
-                    // it is the form's layout container, used here with a plain
-                    // value because a built-in style has nothing to edit (D006).
-                    LabeledContent("Name", value: style.name)
-                }
+                field(
+                    "Name",
+                    isEditable: style.isEditable,
+                    text: $name,
+                    value: style.name,
+                    prompt: nil,
+                    axis: .horizontal
+                )
 
-                description(for: style)
+                field(
+                    "Description",
+                    isEditable: style.isEditable,
+                    text: $description,
+                    value: style.description,
+                    prompt: "Optional",
+                    axis: .vertical
+                )
 
                 // Live for built-in styles too: whether a style appears in the
                 // menu bar is the user's choice even when its content is not.
@@ -61,39 +65,50 @@ struct StyleInspector: View {
         }
     }
 
-    /// Description sits under its label rather than beside it, in both the
-    /// editable and read-only forms.
+    /// A labelled row where the content sits under the label, full width.
     ///
-    /// A form's right-hand column is for short, scannable values — Kind,
-    /// Sentences — where a clean right edge is the point. Prose wrapped into
-    /// that column leaves a ragged *left* edge, and reading starts from the
-    /// left, so every line begins somewhere different. Apple keeps long text
-    /// full width and left-aligned: Get Info's comments, System Settings'
-    /// explanatory rows (decision D023).
+    /// Finder's Get Info lays out editable text this way: Name & Extension and
+    /// Comments are full-width fields beneath their headings, while the
+    /// read-only rows — Kind, Size, Where, Created — use the label-and-value
+    /// column. So the column is for values to be read, and editable text gets
+    /// the width (decision D023).
     ///
-    /// Stacked in both forms deliberately. D017 requires the inspector to hold
-    /// its geometry as the selection moves between built-in and custom styles,
-    /// so laying the two out differently would make the window change shape.
+    /// Both the editable and read-only forms stack, even though only the
+    /// read-only one wrapped badly. D017 requires the inspector to hold its
+    /// geometry as the selection moves between built-in and custom styles, and
+    /// laying the two out differently would make the window change shape.
     @ViewBuilder
-    private func description(for style: TextStyle) -> some View {
+    private func field(
+        _ title: String,
+        isEditable: Bool,
+        text: Binding<String>,
+        value: String,
+        prompt: String?,
+        axis: Axis
+    ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Description")
+            Text(title)
 
-            if style.isEditable {
-                // Vertical axis so a longer description grows downward instead
-                // of scrolling sideways inside a single line.
-                TextField("Description", text: $description, prompt: Text("Optional"), axis: .vertical)
-                    .labelsHidden()
-                    .textFieldStyle(.roundedBorder)
-                    .lineLimit(1...6)
-                    .onSubmit(commit)
+            if isEditable {
+                TextField(
+                    title,
+                    text: text,
+                    prompt: prompt.map(Text.init),
+                    axis: axis
+                )
+                .labelsHidden()
+                // The grouped form draws no border of its own on macOS 26 and
+                // no longer reveals one on rollover, so without this nothing
+                // but the text colour says the field can be typed into (D026).
+                .textFieldStyle(.roundedBorder)
+                .lineLimit(axis == .vertical ? 1...6 : 1...1)
+                .onSubmit(commit)
             } else {
-                Text(style.description.isEmpty ? "—" : style.description)
+                Text(value.isEmpty ? "—" : value)
                     // The concrete colour rather than the `.secondary` role:
                     // inside a grouped Form the role was being re-asserted by
                     // the row's own styling and the text rendered black, level
-                    // with its label. This is the same colour the form gives
-                    // the values in the right-hand column.
+                    // with its label.
                     .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)

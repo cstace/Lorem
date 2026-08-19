@@ -328,6 +328,14 @@ Both the editable and read-only forms stack, even though only the read-only one 
 
 The editable field grows on a vertical axis, up to six lines, so a longer description grows downward rather than scrolling sideways inside one line.
 
+### Amendment: Name is laid out the same way
+
+Name stacks too. It was a bordered field squeezed into the right-hand value column, which looked cramped and wrong beside a full-width Description.
+
+Finder's Get Info settles the pattern, and the screenshot that settled it is `Finder Get Info.png` in `dev-tools/reference`. Get Info puts **no** editable text in the value column: Name & Extension and Comments are full-width bordered fields beneath their headings, while Kind, Size, Where, Created and Modified use the label-and-value column. So the column is for values that are read, and text that can be typed into gets the width.
+
+Both fields now go through one builder, so they cannot drift apart again, and both forms stack for the reason already recorded — D017 requires the inspector to hold its geometry as the selection moves.
+
 ## D024: Styles are renamed, sorted and imported from the window they live in
 
 A custom style can be renamed in place in the style list, by the context menu's Rename or by pressing Return. The list is sorted alphabetically. The toolbar's plus is a menu offering New Style and Import…, and Import and Export moved from the Style menu to File.
