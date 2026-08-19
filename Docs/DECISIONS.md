@@ -279,3 +279,25 @@ Deliberately not gated on `playsCopySound`. That preference governs audio, and t
 No Reduce Motion special case: a single change of state is not motion, since nothing moves or animates.
 
 The timing was judged "a little slow but fine" in use and left rather than tuned by guesswork. The delay has a floor set by how long dismissal takes; shortening it past that does not make the confirmation quicker, it makes it vanish.
+
+## D022: The sidebar holds categories; the styles moved to their own column
+
+The library window is four panes: categories, the styles in the selected category, the specimen, and the inspector. The categories are All Styles, Built-in and My Styles. The window no longer prints "Lorem" inside itself.
+
+Reason:
+
+D017 named Font Book as the model and then followed it only partly. Font Book's first column holds collections and its second holds the fonts in the chosen collection; Lorem put the styles themselves in the first column and expressed kind as section headers inside that list. Apple's own source-list samples do the same as Font Book — the Fruta sample has Menu and Favorites in the sidebar with the smoothies alongside, and the recipe sample has Dessert, Pancake, Salad and Sandwich.
+
+Printing the app's name inside the window was the second half of the mistake. No first-party app does it: where Lorem wrote "Lorem", the samples write the name of the selected category. The app's name belongs in the title bar, which already carries it.
+
+So this supersedes D017's column layout, though not its reasoning. Everything D017 established about the *content* pane holds unchanged: the specimen fills it, metadata lives in the inspector, and geometry stays identical for built-in and custom styles so the window does not change shape as the selection moves.
+
+Consequence:
+
+No category for hidden styles, for the reason D017 gives about sectioning by state — a row that changes category the moment its own toggle flips jumps under the user's hand, and it would now leave the column entirely. Font Book behaves the same way: disabling a font does not move it. The "Hidden" caption stays on the row.
+
+Search and the New Style button moved from the sidebar to the style list, since both act on the list rather than on the categories.
+
+Selecting a style that the current category does not contain — after creating one, importing one, or an Export command aimed elsewhere — switches the category to reveal it, rather than leaving the selection invisible.
+
+The window's title now follows the selected category rather than staying "Lorem", which is a side effect of titling the column that way. Not yet decided whether to pin it.

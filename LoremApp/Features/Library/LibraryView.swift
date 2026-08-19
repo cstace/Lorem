@@ -12,6 +12,7 @@ struct LibraryView: View {
     @State private var importError: String?
     @State private var searchText = ""
     @State private var showsInspector = true
+    @State private var category: LibraryCategory = .all
 
     private let importExport = ImportExportService()
 
@@ -96,8 +97,15 @@ struct LibraryView: View {
         @Bindable var model = model
 
         return NavigationSplitView {
-            LibrarySidebar(selection: $model.librarySelection, searchText: $searchText)
-                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 320)
+            LibrarySidebar(selection: $category)
+                .navigationSplitViewColumnWidth(min: 160, ideal: 190, max: 240)
+        } content: {
+            StyleListView(
+                category: category,
+                selection: $model.librarySelection,
+                searchText: $searchText
+            )
+            .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 320)
         } detail: {
             detail
         }
@@ -107,12 +115,32 @@ struct LibraryView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             statusStrip
         }
-        .navigationTitle("Lorem")
+        // No navigationTitle here. The app's name belongs in the window's title
+        // bar, not printed inside the window — no first-party app does that,
+        // and the middle column is titled with the category instead (D022).
         .onAppear {
             if model.librarySelection == nil {
                 model.librarySelection = model.selectedStyleID ?? model.styles.first?.id
             }
+            revealSelectionIfNeeded()
         }
+        .onChange(of: model.librarySelection) { _, _ in
+            revealSelectionIfNeeded()
+        }
+    }
+
+    /// Keeps the selected style visible when something outside this column
+    /// changes it — a new style, an import, or an Export command aimed at a
+    /// style the current category does not contain.
+    private func revealSelectionIfNeeded() {
+        guard
+            let id = model.librarySelection,
+            let style = model.styles.first(where: { $0.id == id }),
+            !category.contains(style)
+        else {
+            return
+        }
+        category = style.origin == .bundled ? .builtIn : .custom
     }
 
     @ViewBuilder
@@ -134,7 +162,7 @@ struct LibraryView: View {
             ContentUnavailableView(
                 "No Style Selected",
                 systemImage: "paragraphsign",
-                description: Text("Choose a style from the sidebar to view or edit it.")
+                description: Text("Choose a style from the list to view or edit it.")
             )
         }
     }

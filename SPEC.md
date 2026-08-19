@@ -146,11 +146,24 @@ Use a standard `NavigationSplitView`.
 
 ### Sidebar
 
-- Enabled styles
-- Disabled styles, if useful
-- Bundled and custom indicators
+Categories, not items (decision D022):
+
+- All Styles
+- Built-in
+- My Styles
+
+There is no category for hidden styles. Disabling one never moves it, exactly as
+disabling a font in Font Book leaves it where it is.
+
+### Style list
+
+The middle column, titled with the selected category:
+
+- The styles in that category
+- Search
 - Add button
-- Context menu for duplicate, export and delete where applicable
+- A caption marking any style hidden from the menu bar
+- Context menu for duplicate, export, hide and delete where applicable
 
 ### Detail view
 
