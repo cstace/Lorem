@@ -294,9 +294,9 @@ No category for hidden styles, for the reason D017 gives about sectioning by sta
 
 Search and the New Style button moved from the sidebar to the style list, since both act on the list rather than on the categories.
 
-### Amendment: no per-row marker for built-in versus custom
+### Amendment: no per-row marker for built-in versus custom — reversed, see D029
 
-Considered and declined. A row shows a style's name, and a caption only when the style is hidden from the menu bar.
+Considered and declined at the time, then reversed once Font Book was actually looked at. The reasoning below is kept because it was sound on the evidence available, and because how it failed is worth remembering: it argued from documented silence, and a screenshot beat it. A row shows a style's name, and a caption only when the style is hidden from the menu bar.
 
 The reasoning D022 gives — that the category column carries kind — is only true in Built-in and My Styles. In All Styles the two are interleaved alphabetically and the category carries nothing, which is a real hole in the argument above and the reason this came up.
 
@@ -461,3 +461,25 @@ On screen the pair read as double-spaced, which is what a header plus a rule amo
 Consequence:
 
 `Docs/DESIGN_SYSTEM.md` sanctions "native section headers, separators and checkmarks", which remains true — separators are still right between groups that have no headers, as they are in the primary menu between the pickers, the copy commands and Open Lorem.
+
+## D029: Built-in styles carry a lock
+
+A `lock` symbol sits at the trailing edge of every row whose style ships with the app, alongside the "Hidden" caption where both apply. The same symbol marks the Built-in category in the sidebar.
+
+Reason:
+
+This reverses the amendment to D022, which declined a per-row marker on the grounds that Apple carries provenance by grouping and never marks rows. That conclusion came from research that could find no first-party example — reasoning from documented silence, and reasoning wrongly. Font Book badges system fonts with a padlock, in the grid, in the app this project has treated as its model all along. Nobody had opened it and looked.
+
+The distinction the research drew still holds, and is what makes the lock right rather than a change of mind about markers in general. Apple marks a row's *state*, not who created it. A lock does not say "Apple wrote this font"; it says "you cannot change this one". Lorem's built-in styles are read-only by D006, so the lock reports the same fact about the same kind of thing.
+
+It also answers the accessibility criterion added this session on its own terms: a lock is a shape, so the information is not carried by colour alone.
+
+Consequence:
+
+`SPEC.md` authorised exactly one row annotation and now lists two, so the specification is amended rather than left to drift, as D018 set the precedent for.
+
+It appears on all fourteen bundled styles, including the six optional ones once installed. Installing an optional style reveals it rather than creating it (D014), so it is exactly as read-only as the eight that are present from the start, and marking only some of them would draw a line the app does not actually have.
+
+Nothing changes for VoiceOver: the row's accessibility label has said "built-in" or "custom" since D022, so the symbol is decorative and hidden from it rather than announced twice.
+
+Worth noticing about the shape of the thing: "remove" means two different things in this app and neither is deletion. The eight styles present from first launch cannot be removed at all; the six optional ones can be removed from Settings, but that only hides them and a removed style returns with its enabled state intact. The lock reports read-only-ness, which is true of all fourteen, and says nothing about removability, which differs.

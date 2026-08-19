@@ -127,9 +127,10 @@ struct StyleListView: View {
                 }
                 .tag(style.id)
         } else {
-            HStack {
+            HStack(spacing: 6) {
                 Text(style.name)
                 Spacer()
+
                 // The exception is marked, not the rule: only a style kept out
                 // of the menu bar needs a caption. Disabling never moves a row,
                 // as in Font Book (decision D017).
@@ -137,6 +138,19 @@ struct StyleListView: View {
                     Text("Hidden")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
+
+                // A lock on the styles that ship with the app, as Font Book
+                // badges system fonts (decision D029). It marks read-only
+                // state rather than who wrote the style, which is how Apple
+                // uses it, and it is a shape rather than a colour. The row's
+                // accessibility label already says "built-in", so this is
+                // decorative to VoiceOver.
+                if style.origin == .bundled {
+                    Image(systemName: "lock")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
             }
             .tag(style.id)

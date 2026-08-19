@@ -162,6 +162,7 @@ The middle column, titled with the selected category:
 - The styles in that category
 - Search
 - Add button
+- A lock marking any style that ships with the app, which cannot be edited
 - A caption marking any style hidden from the menu bar
 - Context menu for duplicate, export, hide and delete where applicable
 
