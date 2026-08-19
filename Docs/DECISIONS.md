@@ -228,6 +228,12 @@ Consequence:
 
 An earlier version of this decision kept the checkmark and recorded it as a deliberate departure from an undocumented area. That is superseded. Nothing on screen now reports a copy, which is the documented macOS default; the sound is the only addition. The preference is the hedge for anyone who works in silence, and `SystemSoundService.soundName` is the one place the sound is chosen.
 
+Tested, not assumed: the sound does **not** trigger "Flash the screen when an alert sound occurs". That setting hooks the system alert path — `NSBeep()` — and `NSSound` has no notion of being an alert, so playback never reaches it. Checked on a Mac with the setting already switched on: copying makes the sound and the screen does not flash.
+
+This matters because it was the argument for the sound covering people who cannot hear it, and it does not. After removing the checkmark, nobody gets a visual confirmation of a copy. No public API exposes the flash preference either — AppKit vends five `accessibilityDisplayShould…` properties and none concerns audio — so the app cannot detect the need and adapt.
+
+Accepted deliberately. Silent success is the documented macOS default for everyone, not a concession: the Guidelines' "they only need to know when it doesn't" is not qualified by whether someone can hear. A copy is verifiable by pasting, missing it costs nothing, and VoiceOver users still get the announcement. Reaching the flash would mean calling `NSBeep()`, which plays whatever alert sound the user has chosen — the sound their Mac makes when something is wrong — on every successful copy, which misuses the alert channel rather than serving anybody.
+
 Not established: whether the announcement reaches VoiceOver from an accessory app with no main window, on both the menu and secondary-click paths, and whether `.high` priority interrupts speech. Apple documents neither. Both want a pass with VoiceOver actually running.
 
 ## D020: Option turns a choice into a command
