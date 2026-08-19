@@ -123,16 +123,9 @@ struct MenuBarControllerTests {
         // No custom amount control of any kind (decision D003).
         #expect(selectable.count == 9)
 
-        // A rule divides the two groups, as the Apple menu's Recent Items
-        // submenu divides Applications from Documents.
-        let separator = submenu.items.firstIndex(where: \.isSeparatorItem)
-        let paragraphsHeader = submenu.items.firstIndex(where: { $0.isSectionHeader && $0.title == "Paragraphs" })
-        let lastSentence = submenu.items.firstIndex(where: { $0.title == "4 sentences" })
-
-        let separatorIndex = try #require(separator)
-        let headerIndex = try #require(paragraphsHeader)
-        let sentenceIndex = try #require(lastSentence)
-        #expect(sentenceIndex < separatorIndex && separatorIndex < headerIndex)
+        // The headers divide the groups on their own. A separator as well drew
+        // the same break twice and read as double-spaced (D028).
+        #expect(submenu.items.contains(where: \.isSeparatorItem) == false)
     }
 
     @Test("Copying plays the confirmation sound")

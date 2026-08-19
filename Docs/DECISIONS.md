@@ -444,4 +444,20 @@ macOS does not support Dynamic Type, so a semantic style here is a fixed-size ch
 
 `accessibilityHeading(.h1)` joins the existing header trait, so the VoiceOver rotor's Headings list can filter by level.
 
-Not settled, and worth knowing before this is revisited: whether a detail pane should restate the selected item's name at all. Lorem shows it three times at once — the selected row, this heading, and the inspector's Name field — which D017 authorises deliberately. Apple documents nothing about detail-pane headers, and its guidance on split views assigns orientation to the selection highlight rather than to a restated title. Removing the heading is a live alternative; it was not taken because the description would then have no always-visible home, the inspector being closable. Font Book's treatment of the family name above its own rescalable specimen would settle it, and nobody has looked.
+Settled, by looking at Font Book. Selecting a family shows its name at the top of the content pane with "18 styles" beneath it, and the inspector alongside repeats the name with the style under it. So Apple's closest analogue restates the item's name in the pane **and** in the inspector at the same time, exactly as Lorem does. The header stays, and the earlier worry that three appearances was one too many does not survive the comparison. The screenshot is `Font Book Family Selected.png` in `dev-tools/reference`.
+
+Superseded question, left for the record: whether a detail pane should restate the selected item's name at all. Lorem shows it three times at once — the selected row, this heading, and the inspector's Name field — which D017 authorises deliberately. Apple documents nothing about detail-pane headers, and its guidance on split views assigns orientation to the selection highlight rather than to a restated title. Removing the heading is a live alternative; it was not taken because the description would then have no always-visible home, the inspector being closable. Font Book's treatment of the family name above its own rescalable specimen would settle it, and nobody has looked.
+
+## D028: The amount submenu's groups are divided by their headers alone
+
+The separator between Sentences and Paragraphs is removed. The two `NSMenuItem.sectionHeader` items divide the groups on their own.
+
+Reason:
+
+It was added on the strength of the Apple menu's Recent Items submenu, which separates Applications, Documents and Servers with rules. That precedent does not transfer: Recent Items predates `sectionHeader` and draws its group titles as disabled items, so the rule is doing the work the header now does. Apple's own menus that use real section headers — the Wi-Fi extra's Known Networks and Other Networks among them — carry no separator between them.
+
+On screen the pair read as double-spaced, which is what a header plus a rule amounts to: the same break drawn twice.
+
+Consequence:
+
+`Docs/DESIGN_SYSTEM.md` sanctions "native section headers, separators and checkmarks", which remains true — separators are still right between groups that have no headers, as they are in the primary menu between the pickers, the copy commands and Open Lorem.

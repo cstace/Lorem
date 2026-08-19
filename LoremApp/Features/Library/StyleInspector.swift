@@ -100,14 +100,26 @@ struct StyleInspector: View {
                 .lineLimit(axis == .vertical ? 1...6 : 1...1)
                 .onSubmit(commit)
             } else {
-                Text(value.isEmpty ? "—" : value)
+                // Sized against a hidden field, so a read-only row is exactly as
+                // tall as the editable one it alternates with. Confirmed on
+                // screen: without it the inspector's first section was around
+                // 12pt shorter for a built-in style and the section below it
+                // slid up — the fault D017 exists to prevent (D023, D026).
+                ZStack(alignment: .leading) {
+                    TextField("", text: .constant(""))
+                        .textFieldStyle(.roundedBorder)
+                        .hidden()
+                        .accessibilityHidden(true)
+
+                    Text(value.isEmpty ? "—" : value)
                     // The concrete colour rather than the `.secondary` role:
                     // inside a grouped Form the role was being re-asserted by
                     // the row's own styling and the text rendered black, level
                     // with its label.
-                    .foregroundStyle(Color(nsColor: .secondaryLabelColor))
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(Color(nsColor: .secondaryLabelColor))
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -22,11 +22,14 @@ enum LibraryCategory: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Taken from Font Book's sidebar, which is the same structure: All Fonts
+    /// uses a grid, My Fonts a person. The lock marks the styles that ship with
+    /// the app, matching the padlock Font Book puts on system fonts.
     var symbolName: String {
         switch self {
-        case .all: "square.stack"
-        case .builtIn: "shippingbox"
-        case .custom: "person.crop.square"
+        case .all: "square.grid.2x2"
+        case .builtIn: "lock"
+        case .custom: "person.crop.circle"
         }
     }
 

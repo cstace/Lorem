@@ -26,11 +26,6 @@ enum AmountMenu {
             action: action,
             alternateAction: alternateAction
         )
-        // Apple pairs a section header with a rule rather than relying on the
-        // header alone — the Apple menu's own Recent Items submenu separates
-        // Applications, Documents and Servers exactly this way.
-        submenu.addItem(.separator())
-
         appendSection(
             title: "Paragraphs",
             amounts: GenerationAmount.paragraphOptions,
