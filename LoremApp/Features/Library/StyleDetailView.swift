@@ -118,20 +118,29 @@ struct StyleDetailView: View {
         }
     }
 
-    @ViewBuilder
+    /// The same row whoever wrote the style: a count, and an Edit button only
+    /// where there is something to edit.
+    ///
+    /// A built-in style used to explain itself here — "Built-in styles can't be
+    /// edited. Duplicate this one to make your own version." That is gone
+    /// (decision D025). Apple states restrictions like it in its user guides,
+    /// not on screen: Font Book's guide says system fonts can't be removed,
+    /// Preview's says a locked document can only be changed by duplicating it,
+    /// and neither app prints the sentence in the window. macOS also offers the
+    /// duplicate remedy on the edit attempt rather than in advance, which is
+    /// what `NSDocument.checkAutosavingSafety()` produces its Duplicate, Cancel
+    /// and Unlock options for.
     private var footer: some View {
         HStack {
+            Text(isEditing ? "One sentence per line." : Self.count(of: style.sentences.count))
+            Spacer()
+
             if style.isEditable {
-                Text(isEditing ? "One sentence per line." : "\(style.sentences.count) sentences.")
-                Spacer()
                 Button(isEditing ? "Done" : "Edit Sentences") {
                     if isEditing { commit() } else { load() }
                     isEditing.toggle()
                 }
                 .keyboardShortcut(isEditing ? .defaultAction : .none)
-            } else {
-                Text("Built-in styles can't be edited. Duplicate this one to make your own version.")
-                Spacer()
             }
         }
         .font(.callout)
@@ -139,6 +148,10 @@ struct StyleDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
+    }
+
+    private static func count(of sentences: Int) -> String {
+        sentences == 1 ? "1 sentence." : "\(sentences) sentences."
     }
 
     /// Non-empty lines, trimmed. Nothing the user typed is discarded silently:

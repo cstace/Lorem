@@ -348,6 +348,8 @@ An empty rename is treated as a cancel rather than as a rename to nothing, since
 
 Built-in styles have no Rename in their context menu at all, rather than a disabled one — they are read-only by D006, and offering the command would imply otherwise.
 
+That is a deliberate departure from documented guidance, recorded here rather than left to be discovered. The Guidelines say the opposite: "Show people when a menu item is unavailable. An unavailable menu item often appears dimmed and doesn't respond to interactions. If all of a menu's items are unavailable, the menu itself needs to remain available so people can open it and learn about the commands it contains." Apple's reason is discoverability — a dimmed item teaches that the command exists. Lorem's reason is that a dimmed Rename on a style that can never be renamed teaches nothing except that it can't be renamed, which the absence of the item says without occupying a row. Worth revisiting if the omission ever confuses anybody, since the documentation is against it.
+
 ## D025: A custom style is read before it is edited
 
 Every style shows the same specimen, in the chosen preview typeface, with the same spacing. A custom style adds an Edit Sentences button in the footer, which swaps the specimen for the editor until Done.
@@ -363,6 +365,20 @@ D015 is unaffected and still applies. Composing keeps the system font, because t
 Consequence:
 
 Leaving a style leaves its editor, so the next selection is never presented mid-edit.
+
+### Amendment: the footer states a count, not a restriction
+
+The footer reads "14 sentences." for every style. The Edit Sentences button appears only where there is something to edit. A built-in style no longer explains that it can't be edited or that duplicating is the way round it.
+
+Apple states restrictions of exactly this kind in its user guides rather than on screen. Font Book's guide says system fonts can't be removed or deactivated; Preview's says a locked document can be changed only by "creating a duplicate of the document and editing the duplicate" — almost word for word what Lorem was printing, written by Apple, in the documentation and not in the window.
+
+The locked-document idiom points the same way. `NSDocument.checkAutosavingSafety()` produces its Duplicate, Cancel and Unlock recovery options **when the user tries to change a locked document**, not in advance. macOS offers the remedy at the moment it is wanted; it does not narrate it beforehand. None of that machinery exists outside `NSDocument`, so it can be imitated but not obtained.
+
+Two Guidelines lines finish it: "check each word to be sure it needs to be there", and help should be "easy for people to dismiss or avoid… if they don't need it". The sentence was permanent, and at 77 characters it exceeded the 60 to 75 Apple sets even for a tooltip, which at least appears only on hover.
+
+Nothing is lost that is not said elsewhere. Kind is in the inspector, every row's accessibility label already carries "built-in" or "custom", and Duplicate is in the Style menu with a shortcut and in the context menu. The footer keeps the same height in both cases, so D017's geometry holds.
+
+Recorded honestly: this rests on what Apple ships and on a brevity rule, not on a page saying "don't explain restrictions in a content pane". There is no such page. There is no Guidelines page for detail panes or inspectors at all.
 
 Saving is gated on having edited. Before, the pane committed on disappear whether or not anything had changed, rewriting the file every time a style was merely looked at. It also committed when the selection changed, at which point the bound style is already the new one — so it would have written the previous style's sentences into the newly selected style. Neither was reachable in practice, because the pane is rebuilt per style, but both were waiting for the first refactor that removed the `.id()`.
 
