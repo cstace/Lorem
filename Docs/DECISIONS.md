@@ -423,3 +423,25 @@ The editable name and description therefore use `.textFieldStyle(.roundedBorder)
 Still unmeasured: the contrast ratio of `secondaryLabelColor` at 13pt over a grouped form row. Apple forbids hard-coding the values and publishes no figure, so it needs Accessibility Inspector rather than reasoning.
 
 Still open as the fallback: give the inspector what D025 gave the specimen — read by default, explicit edit action — which answers the colour-alone question outright. Ranked below this only because no shipping Apple inspector works that way. Xcode, Pages and Get Info all put live fields in the panel.
+
+## D027: The specimen pane's heading carries weight, not size
+
+The style name is `.headline`; its description is `.callout` in the secondary label colour. They were `.title3` and `.subheadline`.
+
+Reason:
+
+The heading did not read as a heading, and the metrics say why. On macOS, Title 3 is 15pt **Regular** against a 13pt body, so it was distinguished from ordinary text by two points of size and no weight whatever. The specimen below it is set at 11, 13 or 16pt by the preview control (D015) — so at the large size the content was a point *larger* than the heading above it, in a serif with a generous x-height, against one short line of SF Pro Regular. The hierarchy inverted, literally rather than perceptually.
+
+Headline is the one style the Human Interface Guidelines assign a role to: it "assigns a font size and weight that help distinguish a heading from surrounding content". At 13pt Bold it moves the contrast from size onto weight, which is the axis that survives the reader rescaling the specimen. No fixed size can win that contest, since the preview can always be turned up; weight does not enter it.
+
+Subheadline was worse than it sounds. The name suggests the line beneath a heading, and on iOS the metrics agree, but on macOS it is 11pt — the third smallest style in the scale, one point above the documented 10pt minimum — and it was carrying the pane's only explanatory prose in reduced-contrast grey. It was also a point smaller than the sentence-count footer below it, which was backwards on any reading.
+
+The secondary colour stays: the Guidelines document `secondaryLabelColor` for "a subheading or supplemental text", which is exactly this.
+
+Consequence:
+
+macOS does not support Dynamic Type, so a semantic style here is a fixed-size choice rather than a scaling one. Semantic styles are still right — `Docs/DESIGN_SYSTEM.md` requires them and they match the system's control metrics — but the choice has to be judged as a choice of size and weight, not deferred to the framework.
+
+`accessibilityHeading(.h1)` joins the existing header trait, so the VoiceOver rotor's Headings list can filter by level.
+
+Not settled, and worth knowing before this is revisited: whether a detail pane should restate the selected item's name at all. Lorem shows it three times at once — the selected row, this heading, and the inspector's Name field — which D017 authorises deliberately. Apple documents nothing about detail-pane headers, and its guidance on split views assigns orientation to the selection highlight rather than to a restated title. Removing the heading is a live alternative; it was not taken because the description would then have no always-visible home, the inspector being closable. Font Book's treatment of the family name above its own rescalable specimen would settle it, and nobody has looked.

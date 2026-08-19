@@ -51,13 +51,29 @@ struct StyleDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(style.name)
-                // DESIGN_SYSTEM.md rules out an oversized title treatment.
-                .font(.title3)
+                // Headline, not Title 3. On macOS Title 3 is 15pt Regular
+                // against a 13pt body, so it was separated from ordinary text
+                // by two points and no weight at all — and the specimen below
+                // is set at 11, 13 or 16pt by the preview control (D015), so
+                // at the large size it was bigger than the heading above it.
+                //
+                // Headline is 13pt Bold, and it is the one style the
+                // Guidelines assign a role to: it "assigns a font size and
+                // weight that help distinguish a heading from surrounding
+                // content". Weight survives the reader rescaling the specimen;
+                // no fixed size can (decision D027).
+                .font(.headline)
                 .accessibilityAddTraits(.isHeader)
+                // Lets the VoiceOver rotor's Headings list filter by level.
+                .accessibilityHeading(.h1)
 
             if !style.description.isEmpty {
                 Text(style.description)
-                    .font(.subheadline)
+                    // Callout, not Subheadline: on macOS Subheadline is 11pt,
+                    // one point above the documented minimum, and it left the
+                    // pane's only explanatory line smaller than the
+                    // sentence-count footer beneath it.
+                    .font(.callout)
                     .foregroundStyle(.secondary)
             }
         }
