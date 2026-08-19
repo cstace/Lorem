@@ -38,7 +38,7 @@ struct StyleListView: View {
             beginRename(style)
             return .handled
         }
-        .searchable(text: $searchText, prompt: "Search Styles")
+        .searchable(text: $searchText, prompt: "Search")
         .overlay {
             if styles.isEmpty {
                 emptyState

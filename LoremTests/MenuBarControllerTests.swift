@@ -178,39 +178,20 @@ struct MenuBarControllerTests {
         #expect(before === after)
     }
 
-    @Test("The flash raises and clears the item's own selected state")
-    func flashUsesTheItemsSelectedState() {
-        let controller = MenuBarController(
-            model: Self.makeModel(), openLibrary: {}, openSettings: {}, sound: SoundSpy()
-        )
-
-        #expect(controller.isStatusItemHighlighted == false)
-        controller.showCopyFlash()
-        #expect(controller.isStatusItemHighlighted)
-        controller.hideCopyFlash()
-        #expect(controller.isStatusItemHighlighted == false)
-    }
-
-    @Test("Copying flashes the item even with the sound switched off")
-    func flashSurvivesSilence() async throws {
-        let sound = SoundSpy()
+    @Test("Copying changes nothing on screen")
+    func copyIsSilentOnScreen() throws {
         let model = Self.makeModel()
-        model.playsCopySound = false
-        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {}, sound: sound)
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {}, sound: SoundSpy())
         controller.menuNeedsUpdate(controller.menu)
 
+        let before = try #require(controller.statusImage)
         let index = try #require(controller.menu.items.firstIndex(where: { $0.title == "Copy New" }))
         controller.menu.performActionForItem(at: index)
 
-        // The flash is deliberately deferred past the menu's dismissal, so it
-        // is not up yet at this point.
-        #expect(controller.isStatusItemHighlighted == false)
-        try await Task.sleep(for: .milliseconds(180))
-
-        // Someone who cannot hear the sound, or has switched it off, still gets
-        // a confirmation: the screen flash setting does not fire for NSSound.
-        #expect(sound.playCount == 0)
-        #expect(controller.isStatusItemHighlighted)
+        // No symbol swap, and no flash of the selected state (D019, D021).
+        // Silent success is what macOS does for a copy.
+        #expect(try #require(controller.statusImage) === before)
+        #expect(model.lastCopied != nil)
     }
 
     // MARK: - Option-held copy variants (decision D020)

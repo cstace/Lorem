@@ -98,7 +98,7 @@ Selecting Copy:
 1. Generates fresh text using the active style and amount
 2. Writes it to the system clipboard
 3. Stores it as the most recently copied result
-4. Flashes the menu bar item's own selected state, and plays a short system sound if the preference is on (decisions D019 and D021)
+4. Plays a short system sound if the preference is on, and changes nothing on screen (decisions D019 and D021)
 
 ### Regenerate
 

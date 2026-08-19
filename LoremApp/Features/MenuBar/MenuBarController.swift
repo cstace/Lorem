@@ -28,10 +28,6 @@ final class MenuBarController: NSObject {
     /// The symbol currently shown, so a test can hold it constant across a copy.
     var statusImage: NSImage? { statusItem.button?.image }
 
-    /// Whether the item is drawing its selected background, for tests.
-    var isStatusItemHighlighted: Bool { statusItem.button?.isHighlighted ?? false }
-
-    private var confirmationTask: Task<Void, Never>?
 
     /// Items revealed only while the Option key is held.
     private var optionRevealedItems: [NSMenuItem] = []
@@ -248,73 +244,24 @@ final class MenuBarController: NSObject {
 
     // MARK: - Copy confirmation
 
-    /// Flashes the item's own selected state, plays a short sound, and tells
-    /// VoiceOver.
+    /// Plays a short sound and tells VoiceOver. Nothing on screen changes.
     ///
-    /// The flash is the faint darkening the item already shows while its menu
-    /// is open, drawn by `NSStatusBarButton` itself — so it is the system's
-    /// treatment rather than anything drawn here, and it cannot change the
-    /// item's width the way swapping in a checkmark did (decisions D019, D020).
+    /// There was a flash of the status item's selected state here, added to
+    /// give people who cannot hear the sound something to see. It is gone by
+    /// choice (decision D021): silent success is what macOS does, and the
+    /// Human Interface Guidelines reserve confirmation for actions significant
+    /// enough that succeeding is worth reporting. A clipboard write is not one.
     ///
-    /// It is not gated on the sound preference. The sound is inaudible to some
-    /// people and the screen flash accessibility setting does not fire for it,
-    /// so this is the only confirmation those users get. A single brief change
-    /// of state is not motion, so Reduce Motion needs no special case.
+    /// The announcement stays outside the preference, so switching the sound
+    /// off never takes VoiceOver's feedback with it.
     private func confirmCopy(
         of result: GeneratedText,
         announcement: String? = nil
     ) {
-        // The announcement is not part of the preference: switching off the
-        // sound must not take VoiceOver's feedback with it.
         announce(announcement ?? "Copied \(result.amount.displayName) to the clipboard")
 
-        if model.playsCopySound {
-            sound.playCopyConfirmation()
-        }
-
-        flashStatusItem()
-    }
-
-    /// How long the menu is given to finish dismissing before the flash goes
-    /// up, and how long it then stays.
-    ///
-    /// The wait is not cosmetic. Choosing a menu item fires the action while
-    /// the menu is still tearing down, and AppKit clears the button's
-    /// highlight as part of that teardown — so a flash raised synchronously is
-    /// set and then wiped a moment later, showing nothing at all.
-    ///
-    /// Judged "a little slow but fine" in use, and left as is rather than
-    /// tuned by guesswork. The delay has a floor set by however long dismissal
-    /// actually takes: shortening it past that brings back the stomping, and
-    /// the confirmation disappears entirely rather than merely feeling quick.
-    private static let flashDelay = Duration.milliseconds(120)
-    private static let flashDuration = Duration.milliseconds(220)
-
-    /// Raises the item's selected state. Separate from the scheduling so it can
-    /// be tested without waiting on a clock.
-    func showCopyFlash() {
-        statusItem.button?.highlight(true)
-    }
-
-    func hideCopyFlash() {
-        statusItem.button?.highlight(false)
-    }
-
-    private func flashStatusItem() {
-        confirmationTask?.cancel()
-
-        confirmationTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.flashDelay)
-            guard !Task.isCancelled, let self else { return }
-            showCopyFlash()
-
-            try? await Task.sleep(for: Self.flashDuration)
-
-            // Cancelled means another copy landed and owns the flash now;
-            // clearing here would cut its flash short.
-            guard !Task.isCancelled else { return }
-            hideCopyFlash()
-        }
+        guard model.playsCopySound else { return }
+        sound.playCopyConfirmation()
     }
 
     private func announce(_ message: String) {

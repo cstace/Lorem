@@ -112,10 +112,10 @@ The library's empty states still use `paragraphsign`.
 
 Use only platform-default transitions and feedback.
 
-Copying is confirmed by briefly raising the menu bar item's own selected state —
-the faint darkening it already shows while its menu is open — and by a short
-system sound. The symbol itself never changes, and no toast, badge or overlay
-appears.
+Copying is confirmed by a short system sound and by nothing on screen. The symbol
+never changes, the item does not flash, and no toast, badge or overlay appears.
+A flash of the item's selected state was built and then removed (D021): macOS
+does not confirm a copy, and Lorem does not either.
 
 This line previously described a checkmark swapped into the menu bar, and before
 that offered two options that were never real: "briefly replace the Copy label"
