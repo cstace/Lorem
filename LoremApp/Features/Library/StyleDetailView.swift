@@ -141,6 +141,19 @@ struct StyleDetailView: View {
                     isEditing.toggle()
                 }
                 .keyboardShortcut(isEditing ? .defaultAction : .none)
+            } else {
+                // Holds the space the button would occupy. Without it the row
+                // is shorter for a built-in style, so the pane changes height
+                // as the selection moves — the fault D017 exists to prevent,
+                // and one this footer reintroduced when the explanatory
+                // sentence was removed.
+                //
+                // A hidden copy of the real button rather than a fixed height:
+                // it stays correct if the title, the font or the control size
+                // changes, where a magic number would quietly drift.
+                Button("Edit Sentences") {}
+                    .hidden()
+                    .accessibilityHidden(true)
             }
         }
         .font(.callout)

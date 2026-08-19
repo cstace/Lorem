@@ -380,6 +380,8 @@ Nothing is lost that is not said elsewhere. Kind is in the inspector, every row'
 
 Recorded honestly: this rests on what Apple ships and on a brevity rule, not on a page saying "don't explain restrictions in a content pane". There is no such page. There is no Guidelines page for detail panes or inspectors at all.
 
+The footer reserves the Edit button's space when there is no button to show. Removing the sentence removed the thing that had been holding the row's height for a built-in style, so the pane started changing height as the selection moved — the exact fault D017 exists to prevent, reintroduced by the change meant to respect it. A hidden copy of the real button holds the space rather than a fixed height, so it stays correct if the title, the font or the control size changes.
+
 Saving is gated on having edited. Before, the pane committed on disappear whether or not anything had changed, rewriting the file every time a style was merely looked at. It also committed when the selection changed, at which point the bound style is already the new one — so it would have written the previous style's sentences into the newly selected style. Neither was reachable in practice, because the pane is rebuilt per style, but both were waiting for the first refactor that removed the `.id()`.
 
 ## D026: The editable field keeps its own appearance
