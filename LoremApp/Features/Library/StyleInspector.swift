@@ -18,6 +18,7 @@ struct StyleInspector: View {
             Section {
                 if style.isEditable {
                     TextField("Name", text: $name)
+                        .textFieldStyle(.roundedBorder)
                         .onSubmit(commit)
                 } else {
                     // `LabeledContent` is documented as taking a read-only *or*
@@ -83,6 +84,7 @@ struct StyleInspector: View {
                 // of scrolling sideways inside a single line.
                 TextField("Description", text: $description, prompt: Text("Optional"), axis: .vertical)
                     .labelsHidden()
+                    .textFieldStyle(.roundedBorder)
                     .lineLimit(1...6)
                     .onSubmit(commit)
             } else {

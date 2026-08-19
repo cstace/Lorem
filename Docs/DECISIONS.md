@@ -374,6 +374,18 @@ Consequence:
 
 Editability is now carried by the control backing on rollover, the focus ring, and the I-beam pointer, none of which are colour. At rest with the pointer elsewhere, colour is the only difference — which is a real cost, accepted because System Settings has the same property and because the alternatives are worse.
 
-Two things remain unverified and would change this if they came out badly. WWDC22 describes Ventura, and no macOS 26 material restates the rollover behaviour, so it wants confirming by hand. And the contrast ratio of `secondaryLabelColor` at 13pt over a grouped form row has not been measured; Apple forbids hard-coding the values and publishes no figure, so it needs Accessibility Inspector rather than reasoning.
+### Amendment: the rollover backing does not exist on macOS 26
+
+Verified rather than assumed. A throwaway grouped form holding a read-only `LabeledContent` and three text field styles was built, hovered and captured; the images are `Form At Rest.png` and `Form Hovering Automatic.png` in `dev-tools/reference`, and the probe is `dev-tools/scripts/grouped-form-probe.swift`.
+
+At rest, a read-only value renders in secondary grey and an editable field renders in primary black, with no border on either. `.automatic` and `.plain` are indistinguishable. Only `.roundedBorder` draws a field. On rollover, nothing changes at all — the two captures are identical.
+
+So the behaviour WWDC22 describes is Ventura's and is gone under Liquid Glass, and the platform's only remaining at-rest signal for an editable field in a grouped form is the colour of its text. That fails `SPEC.md`'s requirement that no essential information is carried by colour alone, which is now also an acceptance criterion.
+
+The editable name and description therefore use `.textFieldStyle(.roundedBorder)`. This is not decoration added over the platform's judgement; it restores a signal the platform used to provide and no longer does. Everything else in D026 stands: the text keeps its own colour, and the read-only branch keeps the secondary grey that is documented for it.
+
+`.roundedBorder` is deprecated at macOS 27 in favour of `.bordered` with `.textInputBorderShape(.roundedRectangle)`, which is beta-only and unavailable to a macOS 26 target. Switch when 27 becomes the minimum, alongside the `text.menu` symbol change recorded in D016.
+
+Still unmeasured: the contrast ratio of `secondaryLabelColor` at 13pt over a grouped form row. Apple forbids hard-coding the values and publishes no figure, so it needs Accessibility Inspector rather than reasoning.
 
 Still open as the fallback: give the inspector what D025 gave the specimen — read by default, explicit edit action — which answers the colour-alone question outright. Ranked below this only because no shipping Apple inspector works that way. Xcode, Pages and Get Info all put live fields in the panel.
