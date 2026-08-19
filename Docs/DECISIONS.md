@@ -257,3 +257,25 @@ The alternates carry no checkmark. A tick means "this is the current setting" an
 They also set the value rather than copying at it transiently, so the remembered selection can never disagree with what was just put on the clipboard.
 
 The submenu widens slightly while Option is held, since the imperative titles are longer. Apple's own alternates do the same.
+
+## D021: The copy confirmation is a flash of the item's own selected state
+
+Copying briefly raises the status item's highlight — the faint darkening it already shows while its menu is open — for 220ms, after a 120ms wait. It is not tied to the sound preference.
+
+Reason:
+
+D019 removed the checkmark and left nothing on screen, which was the documented macOS default but meant that anyone who cannot hear the sound got no confirmation at all. The screen flash accessibility setting does not cover it, as recorded there, and no public API exposes that setting for an app to adapt to.
+
+`NSStatusBarButton.highlight(_:)` closes the gap without reintroducing what was wrong with the checkmark. The button draws the state itself, so this is the system's own treatment rather than anything drawn here, which `AGENTS.md` would forbid. It cannot change the item's width, which was the original complaint that started this whole thread. And it says only "something happened", which is all a copy needs to report.
+
+The delay is not cosmetic and must not be removed. Choosing a menu item fires the action while the menu is still tearing down, and AppKit clears the button's highlight as part of that teardown, so a flash raised synchronously is set and then wiped before it is ever drawn. It showed nothing at all until the wait was added.
+
+Established by probe rather than assumed. A standalone status item pulsing its highlight on a timer, with no menu involved, confirmed that `highlight(_:)` renders on a status item at all — which separated "does not draw" from "draws but is being cleared", two failures that look identical and have completely different fixes.
+
+Consequence:
+
+Deliberately not gated on `playsCopySound`. That preference governs audio, and the people the flash exists for are the ones least likely to have audio doing anything for them. Switching the sound off now gives a silent flash rather than nothing.
+
+No Reduce Motion special case: a single change of state is not motion, since nothing moves or animates.
+
+The timing was judged "a little slow but fine" in use and left rather than tuned by guesswork. The delay has a floor set by how long dismissal takes; shortening it past that does not make the confirmation quicker, it makes it vanish.

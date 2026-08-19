@@ -178,6 +178,41 @@ struct MenuBarControllerTests {
         #expect(before === after)
     }
 
+    @Test("The flash raises and clears the item's own selected state")
+    func flashUsesTheItemsSelectedState() {
+        let controller = MenuBarController(
+            model: Self.makeModel(), openLibrary: {}, openSettings: {}, sound: SoundSpy()
+        )
+
+        #expect(controller.isStatusItemHighlighted == false)
+        controller.showCopyFlash()
+        #expect(controller.isStatusItemHighlighted)
+        controller.hideCopyFlash()
+        #expect(controller.isStatusItemHighlighted == false)
+    }
+
+    @Test("Copying flashes the item even with the sound switched off")
+    func flashSurvivesSilence() async throws {
+        let sound = SoundSpy()
+        let model = Self.makeModel()
+        model.playsCopySound = false
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {}, sound: sound)
+        controller.menuNeedsUpdate(controller.menu)
+
+        let index = try #require(controller.menu.items.firstIndex(where: { $0.title == "Copy New" }))
+        controller.menu.performActionForItem(at: index)
+
+        // The flash is deliberately deferred past the menu's dismissal, so it
+        // is not up yet at this point.
+        #expect(controller.isStatusItemHighlighted == false)
+        try await Task.sleep(for: .milliseconds(180))
+
+        // Someone who cannot hear the sound, or has switched it off, still gets
+        // a confirmation: the screen flash setting does not fire for NSSound.
+        #expect(sound.playCount == 0)
+        #expect(controller.isStatusItemHighlighted)
+    }
+
     // MARK: - Option-held copy variants (decision D020)
 
     @Test("Every amount row has an Option twin that copies")

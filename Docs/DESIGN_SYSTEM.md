@@ -112,8 +112,10 @@ The library's empty states still use `paragraphsign`.
 
 Use only platform-default transitions and feedback.
 
-Copying is confirmed by a short system sound and nothing else. The menu bar
-symbol never changes, and no toast, badge or overlay appears.
+Copying is confirmed by briefly raising the menu bar item's own selected state —
+the faint darkening it already shows while its menu is open — and by a short
+system sound. The symbol itself never changes, and no toast, badge or overlay
+appears.
 
 This line previously described a checkmark swapped into the menu bar, and before
 that offered two options that were never real: "briefly replace the Copy label"
