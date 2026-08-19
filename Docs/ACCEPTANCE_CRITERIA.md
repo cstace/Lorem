@@ -58,6 +58,7 @@
 - VoiceOver announces current style and amount.
 - Focus order follows visual order.
 - Copy feedback is announced without stealing focus.
+- No essential information is conveyed by colour alone, as `SPEC.md` requires. This criterion was missing while the specification mandated it.
 
 ## Privacy and distribution
 

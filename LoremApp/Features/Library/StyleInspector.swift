@@ -20,8 +20,10 @@ struct StyleInspector: View {
                     TextField("Name", text: $name)
                         .onSubmit(commit)
                 } else {
-                    // A fixed value, not a control that happens to be
-                    // unavailable — so it reads as a value and stays selectable.
+                    // `LabeledContent` is documented as taking a read-only *or*
+                    // a read-write value, so this is not "the read-only view" —
+                    // it is the form's layout container, used here with a plain
+                    // value because a built-in style has nothing to edit (D006).
                     LabeledContent("Name", value: style.name)
                 }
 
@@ -83,10 +85,6 @@ struct StyleInspector: View {
                     .labelsHidden()
                     .lineLimit(1...6)
                     .onSubmit(commit)
-                    // Matched to the read-only form so the inspector does not
-                    // change character as the selection moves between a
-                    // built-in style and a custom one (D017, D026).
-                    .foregroundStyle(Color(nsColor: .secondaryLabelColor))
             } else {
                 Text(style.description.isEmpty ? "—" : style.description)
                     // The concrete colour rather than the `.secondary` role:

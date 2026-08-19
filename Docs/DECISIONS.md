@@ -310,7 +310,9 @@ Reason:
 
 A form's right-hand column is for short, scannable values. The clean right edge is the whole point of it — the eye runs down a column of states and counts. Prose wrapped into that column produces a ragged *left* edge instead, and reading starts from the left, so every line begins somewhere different. It read as a rendering fault rather than as a layout.
 
-Apple splits the same way. Get Info keeps its comments field full width and left-aligned; System Settings gives explanatory text its own row rather than squeezing it into the value column, and reserves the right column for things like "On", "Automatic" or a number. So this is not a departure from the form idiom, it is the part of the idiom that governs length.
+Apple's own apps split the same way. Get Info keeps its comments field full width and left-aligned; System Settings gives explanatory text its own row rather than squeezing it into the value column, and reserves the right column for things like "On", "Automatic" or a number. So this is not a departure from the form idiom, it is the part of the idiom that governs length.
+
+Recorded as observed behaviour, not as documentation. Apple describes neither layout anywhere: the macOS User Guide's Get Info page says only how to open the window, and there is no Human Interface Guidelines page for Get Info or for inspectors at all. The conclusion stands; the citation is to what Apple ships, not to what Apple says.
 
 Consequence:
 
@@ -356,14 +358,22 @@ Leaving a style leaves its editor, so the next selection is never presented mid-
 
 Saving is gated on having edited. Before, the pane committed on disappear whether or not anything had changed, rewriting the file every time a style was merely looked at. It also committed when the selection changed, at which point the bound style is already the new one — so it would have written the previous style's sentences into the newly selected style. Neither was reachable in practice, because the pane is rebuilt per style, but both were waiting for the first refactor that removed the `.id()`.
 
-## D026: The inspector's description reads the same whoever wrote the style
+## D026: The editable field keeps its own appearance
 
-The editable description field uses the secondary label colour, matching the read-only one, so the inspector does not change character as the selection moves between a built-in style and a custom one.
+The inspector's editable name and description render at their default appearance. Only the read-only branch uses the secondary label colour. An earlier version of this decision forced the editable description grey to match, and that was wrong.
 
 Reason:
 
-The read-only form shows a grey value; the editable form is a `TextField` and rendered black. Side by side that difference reads as arbitrary rather than as meaningful, and D017 requires the inspector to hold its appearance across the selection.
+The reversal rests on documentation rather than taste. Apple's macOS forms segment in WWDC22 session 10052 says that inside a grouped form, "since the form itself provides a lot of visual structure, other controls adapt to this context with a lighter-weight visual appearance, and reveal more prominent control backings on rollover". The borderless field is the platform's intended appearance, and the backing returns on rollover — so the signal was never missing, only hover-gated. What looked like an arbitrary difference between a built-in style and a custom one was the form doing its job.
 
-Recorded with a reservation, because this trades one signal for another. Grey text in an editable field conventionally means disabled, and the same session produced the complaint that the inspector gives no sign the name and description can be edited at all. Colour is now doing consistency work at the expense of the affordance.
+The Human Interface Guidelines' Color page then rules the change out directly: "Avoid redefining the semantic meanings of dynamic system colors … use dynamic system colors as intended." `secondaryLabelColor` is documented for "subheads or additional information". A style's own name and description, in the inspector whose entire purpose is that style's identity, are the primary content of their rows. Painting them secondary used a system colour against its documented meaning.
 
-The alternative that resolves both, and is not yet built: give the inspector the treatment D025 gave the specimen — read by default, with an explicit edit action — so both forms are identical grey text until editing is asked for, and editability is signalled by a control rather than by the colour of the text. That is the better answer if this one proves annoying in use.
+The reservation recorded against the previous version was also aimed at the wrong grey. Secondary is not the disabled colour: Apple documents `tertiaryLabelColor` for "text that describes an unavailable item" and `disabledControlTextColor` for "text on disabled controls".
+
+Consequence:
+
+Editability is now carried by the control backing on rollover, the focus ring, and the I-beam pointer, none of which are colour. At rest with the pointer elsewhere, colour is the only difference — which is a real cost, accepted because System Settings has the same property and because the alternatives are worse.
+
+Two things remain unverified and would change this if they came out badly. WWDC22 describes Ventura, and no macOS 26 material restates the rollover behaviour, so it wants confirming by hand. And the contrast ratio of `secondaryLabelColor` at 13pt over a grouped form row has not been measured; Apple forbids hard-coding the values and publishes no figure, so it needs Accessibility Inspector rather than reasoning.
+
+Still open as the fallback: give the inspector what D025 gave the specimen — read by default, explicit edit action — which answers the colour-alone question outright. Ranked below this only because no shipping Apple inspector works that way. Xcode, Pages and Get Info all put live fields in the panel.
