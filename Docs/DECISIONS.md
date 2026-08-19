@@ -294,6 +294,18 @@ No category for hidden styles, for the reason D017 gives about sectioning by sta
 
 Search and the New Style button moved from the sidebar to the style list, since both act on the list rather than on the categories.
 
+### Amendment: no per-row marker for built-in versus custom
+
+Considered and declined. A row shows a style's name, and a caption only when the style is hidden from the menu bar.
+
+The reasoning D022 gives — that the category column carries kind — is only true in Built-in and My Styles. In All Styles the two are interleaved alphabetically and the category carries nothing, which is a real hole in the argument above and the reason this came up.
+
+Declined anyway, because Apple documents no guidance on this at all and its own apps carry the distinction by grouping rather than by marking rows. Finder's Favourites mixes default and user-added entries with nothing to tell them apart; Font Book's All Fonts does the same with system and user-installed fonts. Where Apple does mark a row it marks the kind of thing it is, as the gear does on a smart collection, or its state, as dimming does on a deactivated font — never who made it.
+
+The distinction is also not actually absent. The inspector states Kind, VoiceOver appends "built-in" or "custom" to every row label in every category, and the consequence of being built-in appears where someone would act on it: no Rename in the context menu, and no Edit Sentences button. Font Book behaves the same way — system fonts cannot be removed, and nothing says so until you try.
+
+If it ever proves annoying, the fallback is a trailing "Built-in" caption on built-in rows only, matching the existing "Hidden" treatment; Apple's own `badge(_:)` sample is `badge(server.isDefault ? "Default" : nil)`, so the conditional trailing label has first-party precedent even though marking provenance does not. That would be a second annotation on a row `SPEC.md` authorises only one of, so it needs a specification amendment rather than a quiet addition. Nobody has yet looked at what a row reading "Built-in" and "Hidden" together does to the eye.
+
 Selecting a style that the current category does not contain — after creating one, importing one, or an Export command aimed elsewhere — switches the category to reveal it, rather than leaving the selection invisible.
 
 The window's title now follows the selected category rather than staying "Lorem", which is a side effect of titling the column that way. Not yet decided whether to pin it.
