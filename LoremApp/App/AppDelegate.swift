@@ -37,8 +37,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showLibraryWindow() {
         if libraryWindowController == nil {
+            // Deliberately untitled here: the window's title is set by the
+            // style list's navigationTitle, so it follows the selected
+            // category the way Font Book's does. Setting it here too made the
+            // two race, and which one you saw depended on timing (D022).
             let window = makeWindow(
-                title: "Lorem",
+                title: "",
                 styleMask: [.titled, .closable, .miniaturizable, .resizable],
                 autosaveName: "LibraryWindow",
                 content: LibraryView().environment(model)

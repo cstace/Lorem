@@ -41,23 +41,25 @@ struct LoremApp: App {
                 .keyboardShortcut("n", modifiers: .command)
             }
 
-            CommandMenu("Style") {
-                Button("Duplicate") {
-                    appDelegate.duplicateSelectedStyle()
+            CommandGroup(replacing: .importExport) {
+                Button("Import…") {
+                    appDelegate.importStyles()
                 }
-                .keyboardShortcut("d", modifiers: .command)
-                .disabled(appDelegate.model.selectedLibraryStyle == nil)
+                .keyboardShortcut("i", modifiers: [.command, .shift])
 
                 Button("Export…") {
                     appDelegate.exportSelectedStyle()
                 }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .disabled(appDelegate.model.selectedLibraryStyle == nil)
+            }
 
-                Button("Import…") {
-                    appDelegate.importStyles()
+            CommandMenu("Style") {
+                Button("Duplicate") {
+                    appDelegate.duplicateSelectedStyle()
                 }
-                .keyboardShortcut("i", modifiers: [.command, .shift])
+                .keyboardShortcut("d", modifiers: .command)
+                .disabled(appDelegate.model.selectedLibraryStyle == nil)
 
                 Divider()
 

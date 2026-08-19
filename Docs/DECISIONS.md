@@ -317,3 +317,23 @@ Consequence:
 Both the editable and read-only forms stack, even though only the read-only one wrapped badly. D017 requires the inspector to hold its geometry as the selection moves between built-in and custom styles, and laying the two out differently would make the window change shape exactly as it used to.
 
 The editable field grows on a vertical axis, up to six lines, so a longer description grows downward rather than scrolling sideways inside one line.
+
+## D024: Styles are renamed, sorted and imported from the window they live in
+
+A custom style can be renamed in place in the style list, by the context menu's Rename or by pressing Return. The list is sorted alphabetically. The toolbar's plus is a menu offering New Style and Import…, and Import and Export moved from the Style menu to File.
+
+Reason:
+
+Each of these was a route that existed but could not be found from the window.
+
+Renaming was only possible in the inspector, where the name sits in a form row that reads as a value rather than as something you can type into. Renaming in the list is the macOS answer — Finder and Font Book both do it — and `RenameButton` with `renameAction` is the framework's own support for it. Return does the same thing, as in Finder, so the keyboard has a route as `Docs/ACCEPTANCE_CRITERIA.md` requires.
+
+The list took the model's order, which puts built-in styles first and appends new ones at the end, so a style created or imported while All Styles was showing landed at the bottom rather than under its own initial. Now that the category column carries kind, nothing is left for a kind-first order to express, so the list is plainly alphabetical by `localizedStandardCompare` — the Finder comparison, which puts "Style 2" before "Style 10".
+
+Import and Export were real commands with real shortcuts, sitting in a Style menu that only exists while the window is frontmost. macOS keeps these in File — Photos, Contacts and Font Book all do — and SwiftUI has an `importExport` command placement for it. The plus button became a menu for the same reason Font Book's is one: adding a style from a file is the other half of adding a style, and nobody staring at this window goes hunting through the menu bar for it.
+
+Consequence:
+
+An empty rename is treated as a cancel rather than as a rename to nothing, since a style with no name would be an unreachable blank row. Clicking away commits rather than discarding: the typing was deliberate and there is no undo for losing it.
+
+Built-in styles have no Rename in their context menu at all, rather than a disabled one — they are read-only by D006, and offering the command would imply otherwise.

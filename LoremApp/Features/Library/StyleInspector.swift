@@ -85,7 +85,12 @@ struct StyleInspector: View {
                     .onSubmit(commit)
             } else {
                 Text(style.description.isEmpty ? "—" : style.description)
-                    .foregroundStyle(.secondary)
+                    // The concrete colour rather than the `.secondary` role:
+                    // inside a grouped Form the role was being re-asserted by
+                    // the row's own styling and the text rendered black, level
+                    // with its label. This is the same colour the form gives
+                    // the values in the right-hand column.
+                    .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }

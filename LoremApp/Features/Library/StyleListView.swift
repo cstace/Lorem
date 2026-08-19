@@ -12,6 +12,11 @@ struct StyleListView: View {
     @Binding var selection: UUID?
     @Binding var searchText: String
 
+    /// The style being renamed in place, if any.
+    @State private var renamingID: UUID?
+    @State private var renameText = ""
+    @FocusState private var renameFieldFocused: Bool
+
     var body: some View {
         List(selection: $selection) {
             ForEach(styles) { style in
@@ -19,6 +24,20 @@ struct StyleListView: View {
             }
         }
         .navigationTitle(category.name)
+        // Return renames the selection, as it does in Finder. The context
+        // menu's Rename is the discoverable route; this is the keyboard one,
+        // and Docs/ACCEPTANCE_CRITERIA.md requires every action to have one.
+        .onKeyPress(.return) {
+            guard
+                let id = selection,
+                let style = model.styles.first(where: { $0.id == id }),
+                style.isEditable
+            else {
+                return .ignored
+            }
+            beginRename(style)
+            return .handled
+        }
         .searchable(text: $searchText, prompt: "Search Styles")
         .overlay {
             if styles.isEmpty {
@@ -27,18 +46,36 @@ struct StyleListView: View {
         }
         .toolbar {
             ToolbarItem {
-                Button {
-                    selection = model.createStyle().id
+                // A menu rather than a bare button, as Font Book's + is: adding
+                // a style from a file is the other half of adding one, and
+                // File > Import is not where somebody looks while staring at
+                // this window (decision D024).
+                Menu {
+                    Button("New Style") {
+                        selection = model.createStyle().id
+                    }
+
+                    Button("Import…") {
+                        model.importRequested = true
+                    }
                 } label: {
-                    Label("New Style", systemImage: "plus")
+                    Label("Add Style", systemImage: "plus")
                 }
-                .help("Create a new style")
+                .help("Create a new style, or import one from a file")
             }
         }
     }
 
-    /// Alphabetical within the category. The sidebar used to carry the kind in
-    /// its section headers; the category column carries it now.
+    /// Alphabetical within the category.
+    ///
+    /// Sorted here rather than relying on the model's own order, which puts
+    /// built-in styles first and appends new ones at the end — so a style
+    /// created or imported while All Styles was showing landed at the bottom
+    /// rather than under its own initial. The category column carries kind
+    /// now, so there is nothing left for a kind-first order to express.
+    ///
+    /// `localizedStandardCompare` is the Finder comparison: case-insensitive,
+    /// and it orders "Style 2" before "Style 10" rather than after it.
     private var styles: [TextStyle] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -49,6 +86,7 @@ struct StyleListView: View {
                 return style.name.localizedCaseInsensitiveContains(query)
                     || style.description.localizedCaseInsensitiveContains(query)
             }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     @ViewBuilder
@@ -70,48 +108,94 @@ struct StyleListView: View {
         }
     }
 
+    @ViewBuilder
     private func row(for style: TextStyle) -> some View {
-        HStack {
-            Text(style.name)
-            Spacer()
-            // The exception is marked, not the rule: only a style kept out of
-            // the menu bar needs a caption. Disabling never moves a row, as in
-            // Font Book (decision D017).
-            if !style.isEnabled {
-                Text("Hidden")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        if renamingID == style.id {
+            // Renaming happens in the row rather than only in the inspector,
+            // where the field read as a value and gave no sign it could be
+            // typed into (decision D024).
+            TextField("Name", text: $renameText)
+                .textFieldStyle(.roundedBorder)
+                .focused($renameFieldFocused)
+                .onSubmit { commitRename(of: style) }
+                .onExitCommand { renamingID = nil }
+                .onAppear { renameFieldFocused = true }
+                // Clicking away commits rather than discarding: the typing was
+                // deliberate, and losing it to a stray click is not recoverable.
+                .onChange(of: renameFieldFocused) { _, focused in
+                    if !focused, renamingID == style.id { commitRename(of: style) }
+                }
+                .tag(style.id)
+        } else {
+            HStack {
+                Text(style.name)
+                Spacer()
+                // The exception is marked, not the rule: only a style kept out
+                // of the menu bar needs a caption. Disabling never moves a row,
+                // as in Font Book (decision D017).
+                if !style.isEnabled {
+                    Text("Hidden")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
-        }
-        .tag(style.id)
-        // Combined explicitly: without it the row is read as its separate
-        // pieces and the "hidden" suffix can be dropped.
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Self.accessibilityLabel(for: style))
-        .contextMenu {
-            // The same actions as the Style menu, which is where the keyboard
-            // reaches them. This is a shortcut, not the only route.
-            Button("Duplicate") {
-                selection = model.duplicate(style).id
-            }
+            .tag(style.id)
+            // Combined explicitly: without it the row is read as its separate
+            // pieces and the "hidden" suffix can be dropped.
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Self.accessibilityLabel(for: style))
+            .renameAction { beginRename(style) }
+            .contextMenu {
+                // The same actions as the Style menu, which is where the
+                // keyboard reaches them. This is a shortcut, not the only route.
+                if style.isEditable {
+                    RenameButton()
+                }
 
-            Button("Export…") {
-                model.librarySelection = style.id
-                model.requestExport()
-            }
+                Button("Duplicate") {
+                    selection = model.duplicate(style).id
+                }
 
-            Button(style.isEnabled ? "Hide from Menu Bar" : "Show in Menu Bar") {
-                model.setEnabled(!style.isEnabled, for: style)
-            }
-            .disabled(style.isEnabled && !model.canDisable(style))
+                Button("Export…") {
+                    model.librarySelection = style.id
+                    model.requestExport()
+                }
 
-            if style.isEditable {
-                Divider()
-                Button("Delete", role: .destructive) {
-                    model.pendingDeletion = style
+                Button(style.isEnabled ? "Hide from Menu Bar" : "Show in Menu Bar") {
+                    model.setEnabled(!style.isEnabled, for: style)
+                }
+                .disabled(style.isEnabled && !model.canDisable(style))
+
+                if style.isEditable {
+                    Divider()
+                    Button("Delete", role: .destructive) {
+                        model.pendingDeletion = style
+                    }
                 }
             }
         }
+    }
+
+    private func beginRename(_ style: TextStyle) {
+        guard style.isEditable else { return }
+        selection = style.id
+        renameText = style.name
+        renamingID = style.id
+    }
+
+    /// Applies the typed name, or keeps the old one if it was cleared.
+    ///
+    /// A style with no name would be an unreachable blank row, so an empty
+    /// field is treated as a cancel rather than as a rename to nothing.
+    private func commitRename(of style: TextStyle) {
+        defer { renamingID = nil }
+
+        let trimmed = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed != style.name else { return }
+
+        var updated = style
+        updated.name = trimmed
+        model.update(updated)
     }
 
     static func accessibilityLabel(for style: TextStyle) -> String {
