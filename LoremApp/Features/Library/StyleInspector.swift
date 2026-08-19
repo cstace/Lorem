@@ -83,6 +83,10 @@ struct StyleInspector: View {
                     .labelsHidden()
                     .lineLimit(1...6)
                     .onSubmit(commit)
+                    // Matched to the read-only form so the inspector does not
+                    // change character as the selection moves between a
+                    // built-in style and a custom one (D017, D026).
+                    .foregroundStyle(Color(nsColor: .secondaryLabelColor))
             } else {
                 Text(style.description.isEmpty ? "—" : style.description)
                     // The concrete colour rather than the `.secondary` role:

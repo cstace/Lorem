@@ -355,3 +355,15 @@ Consequence:
 Leaving a style leaves its editor, so the next selection is never presented mid-edit.
 
 Saving is gated on having edited. Before, the pane committed on disappear whether or not anything had changed, rewriting the file every time a style was merely looked at. It also committed when the selection changed, at which point the bound style is already the new one — so it would have written the previous style's sentences into the newly selected style. Neither was reachable in practice, because the pane is rebuilt per style, but both were waiting for the first refactor that removed the `.id()`.
+
+## D026: The inspector's description reads the same whoever wrote the style
+
+The editable description field uses the secondary label colour, matching the read-only one, so the inspector does not change character as the selection moves between a built-in style and a custom one.
+
+Reason:
+
+The read-only form shows a grey value; the editable form is a `TextField` and rendered black. Side by side that difference reads as arbitrary rather than as meaningful, and D017 requires the inspector to hold its appearance across the selection.
+
+Recorded with a reservation, because this trades one signal for another. Grey text in an editable field conventionally means disabled, and the same session produced the complaint that the inspector gives no sign the name and description can be edited at all. Colour is now doing consistency work at the expense of the affordance.
+
+The alternative that resolves both, and is not yet built: give the inspector the treatment D025 gave the specimen — read by default, with an explicit edit action — so both forms are identical grey text until editing is asked for, and editability is signalled by a control rather than by the colour of the text. That is the better answer if this one proves annoying in use.
