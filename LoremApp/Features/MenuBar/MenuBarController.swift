@@ -298,6 +298,14 @@ extension MenuBarController: NSMenuItemValidation {
             model.canGenerate
         case #selector(copyAgain):
             model.canCopyAgain
+        // The Option-held variants copy, so they answer to the same test Copy
+        // New does. Without this they fell through to enabled, and holding
+        // Option over an empty style offered a live "Copy 3 paragraphs" that
+        // did nothing (D010, D020).
+        case #selector(selectAmountAndCopy(_:)):
+            model.canGenerate
+        case #selector(selectStyleAndCopy(_:)):
+            (menuItem.representedObject as? UUID).map(model.canGenerate(forStyleWith:)) ?? false
         default:
             true
         }

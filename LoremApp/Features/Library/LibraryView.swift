@@ -83,11 +83,14 @@ struct LibraryView: View {
                 }
 
                 ToolbarItem {
-                    Button {
-                        showsInspector.toggle()
-                    } label: {
+                    // A Toggle, not a Button: a button never draws the selected
+                    // appearance and VoiceOver reads it the same whether the
+                    // inspector is open or shut. Every Apple inspector toggle
+                    // is a two-state control.
+                    Toggle(isOn: $showsInspector) {
                         Label("Inspector", systemImage: "sidebar.right")
                     }
+                    .toggleStyle(.button)
                     .help("Show or hide the inspector")
                 }
             }
@@ -126,6 +129,20 @@ struct LibraryView: View {
         }
         .onChange(of: model.librarySelection) { _, _ in
             revealSelectionIfNeeded()
+        }
+        // The other direction. Without this, choosing a category left the
+        // specimen and the inspector showing a style the list no longer
+        // contains, with no row highlighted — three panes disagreeing with the
+        // fourth. Font Book selects the first item in the collection you pick.
+        .onChange(of: category) { _, newCategory in
+            guard
+                let id = model.librarySelection,
+                let style = model.styles.first(where: { $0.id == id }),
+                !newCategory.contains(style)
+            else {
+                return
+            }
+            model.librarySelection = model.styles.first(where: newCategory.contains)?.id
         }
     }
 
@@ -174,11 +191,12 @@ struct LibraryView: View {
                 .id(style.id)
                 .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
         } else {
-            ContentUnavailableView(
-                "Nothing Selected",
-                systemImage: "sidebar.right"
-            )
-            .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
+            // Deliberately empty. The detail pane already carries the one
+            // empty state this condition warrants; a second one beside it said
+            // the same thing in different words, and illustrated it with the
+            // inspector's own toolbar glyph. No Apple inspector does that.
+            Color.clear
+                .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
         }
     }
 
@@ -261,7 +279,11 @@ struct LibraryView: View {
             defer { if accessed { url.stopAccessingSecurityScopedResource() } }
 
             do {
-                let style = try importExport.importStyle(from: url, existing: model.styles)
+                let style = try importExport.importStyle(
+                    from: url,
+                    existing: model.styles,
+                    isIdentifierTaken: model.isStyleFileOnDisk
+                )
                 model.add(imported: style)
                 model.librarySelection = style.id
             } catch {

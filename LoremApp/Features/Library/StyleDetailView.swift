@@ -67,8 +67,12 @@ struct StyleDetailView: View {
                 // Lets the VoiceOver rotor's Headings list filter by level.
                 .accessibilityHeading(.h1)
 
-            if !style.description.isEmpty {
-                Text(style.description)
+            // Reserved rather than conditional. A new custom style has no
+            // description, so dropping the line moved the divider, the
+            // specimen and everything below it — the same fault the footer
+            // goes to trouble to prevent, in the same file (D017).
+            Group {
+                Text(style.description.isEmpty ? " " : style.description)
                     // Callout, not Subheadline: on macOS Subheadline is 11pt,
                     // one point above the documented minimum, and it left the
                     // pane's only explanatory line smaller than the
@@ -76,6 +80,8 @@ struct StyleDetailView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
+            .opacity(style.description.isEmpty ? 0 : 1)
+            .accessibilityHidden(style.description.isEmpty)
         }
         .frame(maxWidth: measure, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)

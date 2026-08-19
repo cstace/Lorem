@@ -266,4 +266,51 @@ struct ImportExportTests {
 
         #expect(service.suggestedFilename(for: style) == "Style.loremstyle")
     }
+
+    @Test("An import cannot overwrite a style file that failed to load")
+    func importDoesNotOverwriteAnUnreadableFile() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let store = try UserStyleStore(directory: directory)
+
+        // A file on disk that cannot be decoded. It is reported as unreadable
+        // and deliberately kept out of the library, so a collision check that
+        // only consults the library cannot see it.
+        let strandedID = UUID()
+        let strandedURL = directory.appendingPathComponent("\(strandedID.uuidString).json")
+        let corrupt = Data("{ not a style".utf8)
+        try corrupt.write(to: strandedURL)
+
+        let loaded = store.load()
+        #expect(loaded.styles.isEmpty)
+        #expect(loaded.failedFiles.isEmpty == false)
+
+        // An import arriving with that same identifier.
+        let incoming = """
+        {
+          "formatVersion": 1,
+          "id": "\(strandedID.uuidString)",
+          "name": "Incoming",
+          "description": "",
+          "sentences": ["A sentence."]
+        }
+        """
+
+        let imported = try ImportExportService().importStyle(
+            from: Data(incoming.utf8),
+            existing: loaded.styles,
+            isIdentifierTaken: store.exists
+        )
+
+        #expect(imported.id != strandedID, "the import kept an identifier that is already taken on disk")
+
+        try store.save(imported)
+
+        // The unreadable file is still there, byte for byte. The window tells
+        // the user it was left in place; that has to stay true.
+        #expect(try Data(contentsOf: strandedURL) == corrupt)
+    }
 }

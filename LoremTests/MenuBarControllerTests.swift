@@ -194,6 +194,26 @@ struct MenuBarControllerTests {
         #expect(model.lastCopied != nil)
     }
 
+    @Test("The Option twins are withheld when there is nothing to generate from")
+    func alternatesFollowCanGenerate() throws {
+        let empty = TextStyle(
+            id: UUID(), name: "Empty", description: "",
+            sentences: [], isEnabled: true, origin: .user
+        )
+        let defaults = UserDefaults(suiteName: "LoremTests.\(UUID().uuidString)")!
+        let model = AppModel(styles: [empty], preferences: PreferencesStore(defaults: defaults))
+        let controller = MenuBarController(model: model, openLibrary: {}, openSettings: {}, sound: SoundSpy())
+        controller.menuNeedsUpdate(controller.menu)
+
+        let submenu = try #require(controller.menu.items.first { $0.title.hasPrefix("Amount:") }?.submenu)
+        let alternate = try #require(submenu.items.first { $0.title == "Copy 3 paragraphs" })
+
+        // A live row that silently does nothing is what D010 removed Regenerate
+        // to avoid; the Option twins have to answer to the same test.
+        #expect(model.canGenerate == false)
+        #expect(controller.validateMenuItem(alternate) == false)
+    }
+
     // MARK: - Option-held copy variants (decision D020)
 
     @Test("Every amount row has an Option twin that copies")

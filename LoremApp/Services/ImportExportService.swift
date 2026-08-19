@@ -12,7 +12,11 @@ struct ImportExportService {
     ///
     /// - Parameter existing: styles already in the library, used to resolve
     ///   identifier and name collisions without overwriting anything.
-    func importStyle(from url: URL, existing: [TextStyle]) throws -> TextStyle {
+    func importStyle(
+        from url: URL,
+        existing: [TextStyle],
+        isIdentifierTaken: (UUID) -> Bool = { _ in false }
+    ) throws -> TextStyle {
         // Checked before reading, so an enormous file is rejected rather than
         // pulled into memory first.
         if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
@@ -27,10 +31,14 @@ struct ImportExportService {
             throw ImportError.unreadableFile
         }
 
-        return try importStyle(from: data, existing: existing)
+        return try importStyle(from: data, existing: existing, isIdentifierTaken: isIdentifierTaken)
     }
 
-    func importStyle(from data: Data, existing: [TextStyle]) throws -> TextStyle {
+    func importStyle(
+        from data: Data,
+        existing: [TextStyle],
+        isIdentifierTaken: (UUID) -> Bool = { _ in false }
+    ) throws -> TextStyle {
         guard data.count <= Constants.maximumImportFileSize else {
             throw ImportError.fileTooLarge
         }
@@ -66,7 +74,14 @@ struct ImportExportService {
 
         // A colliding identifier gets a fresh one, so an import never replaces a
         // style that is already there. The name is kept unless it collides too.
-        let id = existing.contains { $0.id == file.id } ? UUID() : file.id
+        //
+        // `existing` is not enough on its own: a style whose file failed to
+        // decode at launch is reported as unreadable and kept off that list, so
+        // an import carrying its identifier used to sail through this check and
+        // overwrite the file — while the window was saying the unreadable file
+        // had been left in place. `isIdentifierTaken` asks the disk as well.
+        let collides = existing.contains { $0.id == file.id } || isIdentifierTaken(file.id)
+        let id = collides ? UUID() : file.id
 
         return TextStyle(
             id: id,

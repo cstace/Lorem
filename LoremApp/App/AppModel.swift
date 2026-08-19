@@ -390,6 +390,25 @@ final class AppModel {
         exportRequest = nil
     }
 
+    /// Whether a particular style can produce text, for the Option-held
+    /// variants that switch style and copy in one click — they have to test the
+    /// style the menu item represents, not the one currently selected.
+    func canGenerate(forStyleWith id: UUID) -> Bool {
+        guard let style = styles.first(where: { $0.id == id }) else { return false }
+        return style.sentences.contains(where: ImportExportService.hasVisibleCharacters)
+    }
+
+    /// Whether a style file with this identifier exists in storage, including
+    /// one that could not be read.
+    ///
+    /// An import has to ask this as well as checking `styles`: a file that
+    /// failed to decode is not in the library, but its identifier is still
+    /// taken and writing over it would destroy content the user was told had
+    /// been left in place.
+    func isStyleFileOnDisk(_ id: UUID) -> Bool {
+        userStyles?.exists(id) ?? false
+    }
+
     /// Whether there is a previous result to put back on the clipboard.
     var canCopyAgain: Bool {
         lastCopied != nil

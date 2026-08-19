@@ -38,11 +38,7 @@ struct StyleInspector: View {
                 // menu bar is the user's choice even when its content is not.
                 Toggle("Show in menu bar", isOn: enabledBinding)
                     .disabled(style.isEnabled && !model.canDisable(style))
-                    .accessibilityHint(
-                        style.isEnabled && !model.canDisable(style)
-                            ? "At least one style must stay enabled."
-                            : ""
-                    )
+
             } footer: {
                 if style.isEnabled && !model.canDisable(style) {
                     Text("At least one style must stay enabled.")
@@ -115,7 +111,10 @@ struct StyleInspector: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
+        // Combined when it is a label and a value, contained when it holds a
+        // field: a read-only row should read as one element the way the Kind
+        // and Sentences rows below it do, not as a group to navigate into.
+        .accessibilityElement(children: isEditable ? .contain : .combine)
     }
 
     private var enabledBinding: Binding<Bool> {

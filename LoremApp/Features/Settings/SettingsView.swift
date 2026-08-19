@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings, kept to the four the specification names.
+/// Settings, kept to the six the specification names.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
 
@@ -39,17 +39,15 @@ struct SettingsView: View {
             Section {
                 Toggle("Play a sound after copying", isOn: $model.playsCopySound)
             } footer: {
-                Text("The menu bar icon briefly shows a checkmark. VoiceOver announces copies either way.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                Text("VoiceOver announces copies whether or not the sound plays.")
+
             }
 
             Section {
                 Toggle("Hide Settings and Quit unless Option is held", isOn: $model.hidesSettingsAndQuit)
             } footer: {
                 Text("Their keyboard shortcuts keep working while the menu is open, hidden or not.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+
             }
 
             Section {
@@ -103,8 +101,7 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text("Used the first time Lorem runs. After that it remembers what you chose last.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+
             }
         }
         .formStyle(.grouped)
