@@ -13,6 +13,8 @@ struct StyleListView: View {
     @Binding var searchText: String
 
     /// The style being renamed in place, if any.
+    /// The row the pointer is over, for the lock that only shows on hover.
+    @State private var hoveredID: UUID?
     @State private var renamingID: UUID?
     @State private var renameText = ""
     @FocusState private var renameFieldFocused: Bool
@@ -143,14 +145,25 @@ struct StyleListView: View {
                 // A lock on the styles that ship with the app, as Font Book
                 // badges system fonts (decision D029). It marks read-only
                 // state rather than who wrote the style, which is how Apple
-                // uses it, and it is a shape rather than a colour. The row's
-                // accessibility label already says "built-in", so this is
-                // decorative to VoiceOver.
+                // uses it. The row's accessibility label already says
+                // "built-in", so this is decorative to VoiceOver.
+                //
+                // Shown on hover, as Font Book's is. Faded rather than removed,
+                // so the row does not reflow as the pointer crosses it.
                 if style.origin == .bundled {
-                    Image(systemName: "lock")
+                    Image(systemName: "lock.fill")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
+                        .opacity(hoveredID == style.id ? 1 : 0)
+                }
+            }
+            .contentShape(.rect)
+            .onHover { isInside in
+                if isInside {
+                    hoveredID = style.id
+                } else if hoveredID == style.id {
+                    hoveredID = nil
                 }
             }
             .tag(style.id)

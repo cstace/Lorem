@@ -464,7 +464,7 @@ Consequence:
 
 ## D029: Built-in styles carry a lock
 
-A `lock` symbol sits at the trailing edge of every row whose style ships with the app, alongside the "Hidden" caption where both apply. The same symbol marks the Built-in category in the sidebar.
+A `lock.fill` symbol appears at the trailing edge of a row whose style ships with the app **while the pointer is over that row**, alongside the "Hidden" caption where both apply. The sidebar's Built-in category carries the outlined `lock` permanently, since a category is not hovered to be understood.
 
 Reason:
 
@@ -481,5 +481,9 @@ Consequence:
 It appears on all fourteen bundled styles, including the six optional ones once installed. Installing an optional style reveals it rather than creating it (D014), so it is exactly as read-only as the eight that are present from the start, and marking only some of them would draw a line the app does not actually have.
 
 Nothing changes for VoiceOver: the row's accessibility label has said "built-in" or "custom" since D022, so the symbol is decorative and hidden from it rather than announced twice.
+
+Shown on hover rather than permanently, which is again what Font Book does — its padlock appears on the tile under the pointer, not across the grid. The list stays quiet at rest and the mark is there when someone is actually considering a row. Faded with opacity rather than inserted and removed, so the row cannot reflow as the pointer crosses it.
+
+The consequence is worth being honest about: at rest the distinction is invisible to a sighted user, which is most of the time. That is acceptable only because the lock was never the sole carrier — the category column, the inspector's Kind row and the VoiceOver label all state it, and the missing Edit and Rename commands enforce it. The lock is a convenience on top, not the mechanism.
 
 Worth noticing about the shape of the thing: "remove" means two different things in this app and neither is deletion. The eight styles present from first launch cannot be removed at all; the six optional ones can be removed from Settings, but that only hides them and a removed style returns with its enabled state intact. The lock reports read-only-ness, which is true of all fourteen, and says nothing about removability, which differs.
