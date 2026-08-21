@@ -103,18 +103,17 @@ struct PreferencesStore {
         }
     }
 
-    var previewTextSize: PreviewTextSize {
+    /// The preview size, in points. Absent means the default rather than zero,
+    /// which `double(forKey:)` would otherwise hand back and render nothing.
+    var previewTextSize: CGFloat {
         get {
-            guard
-                let raw = defaults.string(forKey: Constants.PreferenceKey.previewTextSize),
-                let size = PreviewTextSize(rawValue: raw)
-            else {
-                return .medium
+            guard defaults.object(forKey: Constants.PreferenceKey.previewTextSize) != nil else {
+                return PreviewTextSize.default
             }
-            return size
+            return PreviewTextSize.clamped(CGFloat(defaults.double(forKey: Constants.PreferenceKey.previewTextSize)))
         }
         nonmutating set {
-            defaults.set(newValue.rawValue, forKey: Constants.PreferenceKey.previewTextSize)
+            defaults.set(Double(PreviewTextSize.clamped(newValue)), forKey: Constants.PreferenceKey.previewTextSize)
         }
     }
 

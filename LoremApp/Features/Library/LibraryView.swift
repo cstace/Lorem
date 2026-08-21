@@ -83,6 +83,10 @@ struct LibraryView: View {
                 }
 
                 ToolbarItem {
+                    previewSizeSlider
+                }
+
+                ToolbarItem {
                     // A Toggle, not a Button: a button never draws the selected
                     // appearance and VoiceOver reads it the same whether the
                     // inspector is open or shut. Every Apple inspector toggle
@@ -202,6 +206,7 @@ struct LibraryView: View {
 
     /// Typeface and size for reading sentences. Display only — generated text
     /// is plain text and carries neither.
+    /// Typeface only. The size is dragged, not chosen — see `previewSizeSlider`.
     private var previewFontMenu: some View {
         @Bindable var model = model
 
@@ -212,18 +217,33 @@ struct LibraryView: View {
                 }
             }
             .pickerStyle(.inline)
-
-            Picker("Size", selection: $model.previewTextSize) {
-                ForEach(PreviewTextSize.allCases, id: \.self) { size in
-                    Text(size.displayName).tag(size)
-                }
-            }
-            .pickerStyle(.inline)
-
         } label: {
-            Label("Preview Font", systemImage: "textformat")
+            Label("Preview Typeface", systemImage: "textformat")
         }
-        .help("Change how sentences are displayed here")
+        .help("Change the typeface sentences are displayed in here")
+    }
+
+    /// The size sentences are read at, as Font Book does it: a slider between a
+    /// small A and a large one, rather than presets buried in a menu (D030).
+    private var previewSizeSlider: some View {
+        @Bindable var model = model
+
+        return Slider(
+            value: $model.previewTextSize,
+            in: PreviewTextSize.range,
+            step: 1
+        ) {
+            Text("Preview Size")
+        } minimumValueLabel: {
+            Text("A").font(.system(size: 9))
+        } maximumValueLabel: {
+            Text("A").font(.system(size: 15))
+        }
+        .labelsHidden()
+        .frame(width: 120)
+        .help("Change the size sentences are displayed at here")
+        .accessibilityLabel("Preview size")
+        .accessibilityValue("\(Int(model.previewTextSize)) points")
     }
 
     /// A quiet strip along the bottom, in the manner of a status bar, rather

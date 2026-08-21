@@ -83,13 +83,13 @@ final class AppModel {
         didSet { preferences.previewTypeface = previewTypeface }
     }
 
-    var previewTextSize: PreviewTextSize {
+    var previewTextSize: CGFloat {
         didSet { preferences.previewTextSize = previewTextSize }
     }
 
 
     var previewFont: Font {
-        previewTypeface.font(size: previewTextSize.pointSize)
+        previewTypeface.font(size: previewTextSize)
     }
 
     private let generator: any TextGenerating

@@ -193,7 +193,8 @@ Keep settings minimal:
 Previous selection should generally take precedence after first use.
 
 The font sentences are previewed in is chosen in the library window rather than
-here, since it belongs to the window it affects (decision D015).
+here, since it belongs to the window it affects (decision D015). Its typeface is
+a toolbar menu; its size is a toolbar slider (decision D030).
 
 ## Text generation
 

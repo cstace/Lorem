@@ -28,12 +28,12 @@ struct PreviewFontTests {
         )
     }
 
-    @Test("Defaults to sans serif at medium size")
+    @Test("Defaults to sans serif at the system body size")
     func defaults() {
         let model = Self.makeModel(preferences: Self.makeStore())
 
         #expect(model.previewTypeface == .sans)
-        #expect(model.previewTextSize == .medium)
+        #expect(model.previewTextSize == PreviewTextSize.default)
     }
 
     @Test("The three faces all come from the system font")
@@ -50,24 +50,35 @@ struct PreviewFontTests {
 
         let first = Self.makeModel(preferences: store)
         first.previewTypeface = .serif
-        first.previewTextSize = .large
+        first.previewTextSize = 22
 
         // A fresh model stands in for the next launch.
         let second = Self.makeModel(preferences: store)
         #expect(second.previewTypeface == .serif)
-        #expect(second.previewTextSize == .large)
+        #expect(second.previewTextSize == 22)
     }
 
-    @Test("A stored value that is no longer offered falls back rather than failing")
-    func unknownStoredValueFallsBack() {
-        let suiteName = "LoremTests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suiteName)!
-        defaults.set("comic-sans", forKey: Constants.PreferenceKey.previewTypeface)
-        defaults.set("gigantic", forKey: Constants.PreferenceKey.previewTextSize)
-
+    @Test("A stored size outside the range is brought back inside it")
+    func storedSizeIsClamped() {
+        let defaults = UserDefaults(suiteName: "LoremTests.\(UUID().uuidString)")!
         let store = PreferencesStore(defaults: defaults)
-        #expect(store.previewTypeface == .sans)
-        #expect(store.previewTextSize == .medium)
+
+        // A preferences file edited by hand should not be able to produce a
+        // window rendering sentences at 400 points, or at nothing.
+        defaults.set(400.0, forKey: Constants.PreferenceKey.previewTextSize)
+        #expect(store.previewTextSize == PreviewTextSize.range.upperBound)
+
+        defaults.set(-5.0, forKey: Constants.PreferenceKey.previewTextSize)
+        #expect(store.previewTextSize == PreviewTextSize.range.lowerBound)
+    }
+
+    @Test("An absent size is the default, not zero")
+    func absentSizeIsTheDefault() {
+        let defaults = UserDefaults(suiteName: "LoremTests.\(UUID().uuidString)")!
+
+        // `double(forKey:)` answers 0 for a missing key, which would render
+        // nothing at all.
+        #expect(PreferencesStore(defaults: defaults).previewTextSize == PreviewTextSize.default)
     }
 
     @Test("Every typeface and size has a name for the menu", arguments: PreviewTypeface.allCases)
@@ -75,10 +86,11 @@ struct PreviewFontTests {
         #expect(typeface.displayName.isEmpty == false)
     }
 
-    @Test("Sizes are ordered small to large")
-    func sizesAscend() {
-        #expect(PreviewTextSize.small.pointSize < PreviewTextSize.medium.pointSize)
-        #expect(PreviewTextSize.medium.pointSize < PreviewTextSize.large.pointSize)
+    @Test("The size range brackets the system body size")
+    func rangeBracketsTheBodySize() {
+        #expect(PreviewTextSize.range.contains(PreviewTextSize.default))
+        #expect(PreviewTextSize.range.lowerBound < PreviewTextSize.default)
+        #expect(PreviewTextSize.default < PreviewTextSize.range.upperBound)
     }
 
     @Test("The preview font never reaches generated text")
@@ -101,7 +113,7 @@ struct PreviewFontTests {
         )
 
         model.previewTypeface = .serif
-        model.previewTextSize = .large
+        model.previewTextSize = 22
         model.selectedAmount = .paragraphs(2)
 
         let result = try #require(model.copy()).value

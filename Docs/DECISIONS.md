@@ -132,6 +132,22 @@ Consequence:
 
 "Install" means reveal, not fetch — nothing is downloaded and no network entitlement is needed. An installed optional style is still a bundled style: read-only, duplicable and not deletable (D006). Removing one deletes nothing, and a style disabled before removal returns disabled.
 
+## D030: The preview size is dragged, not chosen
+
+The library window's toolbar carries a typeface menu and, beside it, a slider running from 9 to 36 points with a small A at one end and a large one at the other. The three named presets are gone.
+
+Reason:
+
+Font Book, which this window has followed in every other respect, splits the two: the typeface is picked from a control and the size is dragged. Sizes buried in a menu meant opening it, reading three words, choosing one, and finding out afterwards whether the result was readable — where a slider shows the answer while the hand is still moving.
+
+Three presets were also a smaller decision than it looked. Small, Medium and Large were 11, 13 and 16 points, which is a narrow band around the body size; someone who wants a specimen large enough to read across a desk had no way to ask for it.
+
+Consequence:
+
+The stored value is a point size rather than a named case, clamped to the range on the way in and out, so a preferences file edited by hand cannot produce a window that renders sentences at 400 points or at nothing. An absent value reads as the default rather than the zero `double(forKey:)` would otherwise return.
+
+D015 stands otherwise: this is display only, the faces are still the system's own three designs, and nothing is bundled. It amends only the part of D015 that named three sizes.
+
 ## D015: The preview font is display only
 
 The library window chooses how sentences are displayed: sans serif, serif or monospaced, at one of three sizes. It changes nothing about generated text.
@@ -464,7 +480,7 @@ Consequence:
 
 ## D029: Built-in styles carry a lock
 
-A `lock.fill` symbol appears at the trailing edge of a row whose style ships with the app **while the pointer is over that row**, alongside the "Hidden" caption where both apply. The sidebar's Built-in category carries the outlined `lock` permanently, since a category is not hovered to be understood.
+A `lock.fill` symbol sits at the trailing edge of every row whose style ships with the app, alongside the "Hidden" caption where both apply. The sidebar's Built-in category carries the outlined `lock`.
 
 Reason:
 
@@ -482,8 +498,6 @@ It appears on all fourteen bundled styles, including the six optional ones once 
 
 Nothing changes for VoiceOver: the row's accessibility label has said "built-in" or "custom" since D022, so the symbol is decorative and hidden from it rather than announced twice.
 
-Shown on hover rather than permanently, which is again what Font Book does — its padlock appears on the tile under the pointer, not across the grid. The list stays quiet at rest and the mark is there when someone is actually considering a row. Faded with opacity rather than inserted and removed, so the row cannot reflow as the pointer crosses it.
-
-The consequence is worth being honest about: at rest the distinction is invisible to a sighted user, which is most of the time. That is acceptable only because the lock was never the sole carrier — the category column, the inspector's Kind row and the VoiceOver label all state it, and the missing Edit and Rename commands enforce it. The lock is a convenience on top, not the mechanism.
+Shown always rather than on hover. Font Book reveals its padlock under the pointer, and that was tried here first, but a mark you have to go looking for cannot be read at a glance — and the point of this one is to answer "which of these can I change" while scanning the list, not while pointing at a single row.
 
 Worth noticing about the shape of the thing: "remove" means two different things in this app and neither is deletion. The eight styles present from first launch cannot be removed at all; the six optional ones can be removed from Settings, but that only hides them and a removed style returns with its enabled state intact. The lock reports read-only-ness, which is true of all fourteen, and says nothing about removability, which differs.

@@ -34,26 +34,27 @@ enum PreviewTypeface: String, CaseIterable, Sendable {
     }
 }
 
-enum PreviewTextSize: String, CaseIterable, Sendable {
-    case small
-    case medium
-    case large
+/// The size sentences are displayed at while reading a style.
+///
+/// A continuous value rather than three presets, driven by a slider in the
+/// toolbar — the arrangement Font Book uses, where the typeface is chosen from
+/// a control and the size is dragged (decision D030).
+///
+/// Display only, like the typeface. Generated text reaches the clipboard as
+/// plain text and carries neither.
+enum PreviewTextSize {
+    /// Bracketing the system body size generously in both directions: small
+    /// enough to fit a long style on screen, large enough to read a specimen
+    /// across the room. Not a typographic scale — the useful question here is
+    /// legibility, and the reader is holding the control.
+    static let range: ClosedRange<CGFloat> = 9...36
 
-    var displayName: String {
-        switch self {
-        case .small: "Small"
-        case .medium: "Medium"
-        case .large: "Large"
-        }
-    }
+    /// The system body size, which is where the old Medium preset sat.
+    static let `default`: CGFloat = 13
 
-    /// Fixed point sizes, chosen to bracket the system body size rather than
-    /// to be typographically precise: the useful question here is legibility.
-    var pointSize: CGFloat {
-        switch self {
-        case .small: 11
-        case .medium: 13
-        case .large: 16
-        }
+    /// Keeps a stored or typed value inside the range, so a preference file
+    /// edited by hand cannot produce an unreadable window.
+    static func clamped(_ size: CGFloat) -> CGFloat {
+        min(max(size, range.lowerBound), range.upperBound)
     }
 }
