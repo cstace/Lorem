@@ -140,17 +140,6 @@ struct StyleListView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                // A lock on the styles that ship with the app, as Font Book
-                // badges system fonts (decision D029). It marks read-only
-                // state rather than who wrote the style, which is how Apple
-                // uses it. The row's accessibility label already says
-                // "built-in", so this is decorative to VoiceOver.
-                if style.origin == .bundled {
-                    Image(systemName: "lock.fill")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
-                }
             }
             .tag(style.id)
             // Combined explicitly: without it the row is read as its separate

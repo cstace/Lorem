@@ -157,6 +157,16 @@ struct StyleDetailView: View {
             Text(isEditing ? "One sentence per line." : Self.count(of: style.sentences.count))
             Spacer()
 
+            if !style.isEditable {
+                // One mark, where the Edit button would be, rather than a lock
+                // on every row of the list — fourteen of them read as noise
+                // (decision D029). The word carries the meaning and the symbol
+                // makes it recognisable, so it is not a glyph to decode.
+                Label("Read-only", systemImage: "lock.fill")
+                    .labelStyle(.titleAndIcon)
+                    .accessibilityLabel("Read-only. Built-in styles can't be edited.")
+            }
+
             if style.isEditable {
                 Button(isEditing ? "Done" : "Edit Sentences") {
                     if isEditing { commit() } else { load() }
@@ -164,15 +174,11 @@ struct StyleDetailView: View {
                 }
                 .keyboardShortcut(isEditing ? .defaultAction : .none)
             } else {
-                // Holds the space the button would occupy. Without it the row
-                // is shorter for a built-in style, so the pane changes height
-                // as the selection moves — the fault D017 exists to prevent,
-                // and one this footer reintroduced when the explanatory
-                // sentence was removed.
-                //
-                // A hidden copy of the real button rather than a fixed height:
-                // it stays correct if the title, the font or the control size
-                // changes, where a magic number would quietly drift.
+                // Holds the space the button would occupy, so the pane does not
+                // change height as the selection moves between a built-in style
+                // and a custom one (D017). A hidden copy of the real button
+                // rather than a fixed height: it stays correct if the title,
+                // the font or the control size changes.
                 Button("Edit Sentences") {}
                     .hidden()
                     .accessibilityHidden(true)

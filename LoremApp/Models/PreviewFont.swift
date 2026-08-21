@@ -55,6 +55,6 @@ enum PreviewTextSize {
     /// Keeps a stored or typed value inside the range, so a preference file
     /// edited by hand cannot produce an unreadable window.
     static func clamped(_ size: CGFloat) -> CGFloat {
-        min(max(size, range.lowerBound), range.upperBound)
+        (min(max(size, range.lowerBound), range.upperBound)).rounded()
     }
 }

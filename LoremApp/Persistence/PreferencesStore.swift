@@ -107,10 +107,16 @@ struct PreferencesStore {
     /// which `double(forKey:)` would otherwise hand back and render nothing.
     var previewTextSize: CGFloat {
         get {
-            guard defaults.object(forKey: Constants.PreferenceKey.previewTextSize) != nil else {
+            // Deliberately a number check rather than a presence check. This key
+            // held a name — "small", "medium", "large" — until D030, and any
+            // install from before it still does. `object(forKey:)` finds that
+            // String and `double(forKey:)` answers 0 for it, which clamped to
+            // the smallest size the slider offers. A stored value that is not a
+            // number is a value from the old scheme, so it reads as the default.
+            guard let stored = defaults.object(forKey: Constants.PreferenceKey.previewTextSize) as? NSNumber else {
                 return PreviewTextSize.default
             }
-            return PreviewTextSize.clamped(CGFloat(defaults.double(forKey: Constants.PreferenceKey.previewTextSize)))
+            return PreviewTextSize.clamped(CGFloat(stored.doubleValue))
         }
         nonmutating set {
             defaults.set(Double(PreviewTextSize.clamped(newValue)), forKey: Constants.PreferenceKey.previewTextSize)

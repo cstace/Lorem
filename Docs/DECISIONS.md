@@ -480,7 +480,7 @@ Consequence:
 
 ## D029: Built-in styles carry a lock
 
-A `lock.fill` symbol sits at the trailing edge of every row whose style ships with the app, alongside the "Hidden" caption where both apply. The sidebar's Built-in category carries the outlined `lock`.
+A style that ships with the app is marked "Read-only", with a `lock.fill` symbol, in the specimen pane's footer — on the right, where an editable style shows its Edit Sentences button. The sidebar's Built-in category carries the outlined `lock`.
 
 Reason:
 
@@ -498,7 +498,11 @@ It appears on all fourteen bundled styles, including the six optional ones once 
 
 Nothing changes for VoiceOver: the row's accessibility label has said "built-in" or "custom" since D022, so the symbol is decorative and hidden from it rather than announced twice.
 
-Shown always rather than on hover. Font Book reveals its padlock under the pointer, and that was tried here first, but a mark you have to go looking for cannot be read at a glance — and the point of this one is to answer "which of these can I change" while scanning the list, not while pointing at a single row.
+One mark, not fourteen. The lock began on every row of the list, as Font Book badges every system font in its grid, and it was tried both permanently and on hover. Permanently it read as noise — twelve of the fourteen styles ship with the app, so the mark was on almost every line and distinguished almost nothing. On hover it could not be read at a glance at all, which defeats the purpose of a mark.
+
+Moving it to the footer puts it where the answer is wanted: the pane showing the style, opposite the sentence count, in the position an editable style fills with its Edit button. The two states now occupy the same place and say the opposite thing.
+
+The word does the work and the symbol makes it recognisable. Finder marks a locked file with a padlock and macOS says "Locked"; there is no distinct read-only symbol in SF Symbols, so a lock alone would be a glyph to decode. "Read-only" is what the state is called.
 
 Worth noticing about the shape of the thing: "remove" means two different things in this app and neither is deletion. The eight styles present from first launch cannot be removed at all; the six optional ones can be removed from Settings, but that only hides them and a removed style returns with its enabled state intact. The lock reports read-only-ness, which is true of all fourteen, and says nothing about removability, which differs.
 

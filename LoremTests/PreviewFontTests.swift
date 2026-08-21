@@ -129,4 +129,16 @@ struct PreviewFontTests {
         #expect(produced.allSatisfy { sentences.contains($0) }, "generated text is only the style's sentences")
         #expect(clipboard.written.last == result)
     }
+
+    @Test("A size stored under the old naming scheme reads as the default")
+    func staleNamedSizeFallsBack() {
+        let defaults = UserDefaults(suiteName: "LoremTests.\(UUID().uuidString)")!
+
+        // This key held "small", "medium" or "large" until D030. An install
+        // from before it still does, and `double(forKey:)` answers 0 for a
+        // String — which clamped to the smallest size the slider offers.
+        defaults.set("medium", forKey: Constants.PreferenceKey.previewTextSize)
+
+        #expect(PreferencesStore(defaults: defaults).previewTextSize == PreviewTextSize.default)
+    }
 }

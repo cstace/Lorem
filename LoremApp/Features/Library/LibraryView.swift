@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -78,6 +79,22 @@ struct LibraryView: View {
             // Duplicate are menu commands with shortcuts; Font Book keeps its
             // toolbar this sparse for the same reason.
             .toolbar {
+                // Leading placement puts it over the sidebar, where Font Book's
+                // sits. The window is a plain NSWindow hosting SwiftUI, so it
+                // gets no sidebar control of its own.
+                ToolbarItem(placement: .navigation) {
+                    Button {
+                        NSApp.sendAction(
+                            #selector(NSSplitViewController.toggleSidebar(_:)),
+                            to: nil,
+                            from: nil
+                        )
+                    } label: {
+                        Label("Sidebar", systemImage: "sidebar.leading")
+                    }
+                    .help("Hide or show the sidebar")
+                }
+
                 ToolbarItem {
                     previewFontMenu
                 }
@@ -92,7 +109,7 @@ struct LibraryView: View {
                     // inspector is open or shut. Every Apple inspector toggle
                     // is a two-state control.
                     Toggle(isOn: $showsInspector) {
-                        Label("Inspector", systemImage: "sidebar.right")
+                        Label("Inspector", systemImage: "info.circle")
                     }
                     .toggleStyle(.button)
                     .help("Show or hide the inspector")
@@ -228,10 +245,12 @@ struct LibraryView: View {
     private var previewSizeSlider: some View {
         @Bindable var model = model
 
+        // No `step:`. On macOS a stepped slider draws a tick for every stop,
+        // which put twenty-seven marks under the track. The value is rounded
+        // where it is stored instead.
         return Slider(
             value: $model.previewTextSize,
-            in: PreviewTextSize.range,
-            step: 1
+            in: PreviewTextSize.range
         ) {
             Text("Preview Size")
         } minimumValueLabel: {
