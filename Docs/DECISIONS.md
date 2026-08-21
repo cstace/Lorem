@@ -522,4 +522,8 @@ That also settles, by removing it, the problem D026 recorded and could not resol
 
 The toggle stays out of the disclosures. It is the only live control in the panel and the reason to open it; hiding the reason behind a chevron would be the wrong economy.
 
+Not a grouped `Form`. That was the first attempt and it was wrong in a way worth recording: a grouped form draws every section as a rounded card, which is the System Settings idiom, so the panel read as a stack of tiles rather than as an inspector. Font Book's sections are flat, divided by hairlines, each headed by a bold title with the chevron at the *trailing* edge — where `DisclosureGroup` puts its chevron on the leading edge and offers no way to move it. The headers are therefore a `Button` holding a `Text` and a rotating chevron: standard pieces in a standard arrangement, nothing drawn, which is the line `AGENTS.md` actually draws.
+
+Values sit under their labels rather than beside them, as Font Book sets Designer above the designer's name and Family Name above the family. That is the same conclusion D023 reached for prose, arrived at from the other direction.
+
 Description opens by default and Details does not, which is a judgement rather than a copy of Font Book — everything in Font Book's inspector is reference material and starts shut, while a description is the one thing here somebody might sit down to change.
