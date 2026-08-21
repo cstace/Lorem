@@ -501,3 +501,21 @@ Nothing changes for VoiceOver: the row's accessibility label has said "built-in"
 Shown always rather than on hover. Font Book reveals its padlock under the pointer, and that was tried here first, but a mark you have to go looking for cannot be read at a glance — and the point of this one is to answer "which of these can I change" while scanning the list, not while pointing at a single row.
 
 Worth noticing about the shape of the thing: "remove" means two different things in this app and neither is deletion. The eight styles present from first launch cannot be removed at all; the six optional ones can be removed from Settings, but that only hides them and a removed style returns with its enabled state intact. The lock reports read-only-ness, which is true of all fourteen, and says nothing about removability, which differs.
+
+## D031: The inspector discloses, and stops holding a Name field
+
+The inspector is a header carrying the style's name and kind, the Show in menu bar toggle, and two disclosure groups — Description, open by default, and Details, shut. The Name field is gone.
+
+Reason:
+
+Font Book's inspector is the model, as the rest of this window has been: the family name and its style count at the top, then sections that disclose — Description, Language Support, Identifiers, Usage, Details — each opening onto label and value pairs. Lorem's panel was a flat form of five rows, which is the System Settings idiom rather than the inspector one.
+
+Dropping the Name field is the part worth explaining. It was there because the inspector was once the only way to rename a style. D024 moved renaming into the list, where Finder and Font Book put it, and left this field doing the same job twice — in the place where it had been complained about for not looking editable. The header now shows the name the way Font Book shows a family name, and renaming happens on the row.
+
+Consequence:
+
+That also settles, by removing it, the problem D026 recorded and could not resolve: the inspector had two editable fields whose editability was carried by a colour, then by a border, and never quite read right. One field remains, behind a disclosure that names it.
+
+The toggle stays out of the disclosures. It is the only live control in the panel and the reason to open it; hiding the reason behind a chevron would be the wrong economy.
+
+Description opens by default and Details does not, which is a judgement rather than a copy of Font Book — everything in Font Book's inspector is reference material and starts shut, while a description is the one thing here somebody might sit down to change.
