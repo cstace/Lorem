@@ -24,6 +24,11 @@ struct StyleListView: View {
             }
         }
         .navigationTitle(category.name)
+        // Font Book puts "462 typefaces" under "All Fonts". On macOS a
+        // navigation subtitle becomes the window's subtitle, which the unified
+        // toolbar draws beneath the title — so this is the system's own
+        // treatment rather than a second line drawn into the column.
+        .navigationSubtitle(Self.count(of: styles.count))
         // Return renames the selection, as it does in Finder. The context
         // menu's Rename is the discoverable route; this is the keyboard one,
         // and Docs/ACCEPTANCE_CRITERIA.md requires every action to have one.
@@ -106,6 +111,10 @@ struct StyleListView: View {
         } else {
             ContentUnavailableView.search(text: searchText)
         }
+    }
+
+    static func count(of styles: Int) -> String {
+        styles == 1 ? "1 style" : "\(styles) styles"
     }
 
     @ViewBuilder

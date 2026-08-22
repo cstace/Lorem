@@ -79,22 +79,6 @@ struct LibraryView: View {
             // Duplicate are menu commands with shortcuts; Font Book keeps its
             // toolbar this sparse for the same reason.
             .toolbar {
-                // Leading placement puts it over the sidebar, where Font Book's
-                // sits. The window is a plain NSWindow hosting SwiftUI, so it
-                // gets no sidebar control of its own.
-                ToolbarItem(placement: .navigation) {
-                    Button {
-                        NSApp.sendAction(
-                            #selector(NSSplitViewController.toggleSidebar(_:)),
-                            to: nil,
-                            from: nil
-                        )
-                    } label: {
-                        Label("Sidebar", systemImage: "sidebar.leading")
-                    }
-                    .help("Hide or show the sidebar")
-                }
-
                 ToolbarItem {
                     previewFontMenu
                 }
@@ -259,7 +243,8 @@ struct LibraryView: View {
             Text("A").font(.system(size: 15))
         }
         .labelsHidden()
-        .frame(width: 120)
+        .frame(width: 148)
+        .padding(.horizontal, 8)
         .help("Change the size sentences are displayed at here")
         .accessibilityLabel("Preview size")
         .accessibilityValue("\(Int(model.previewTextSize)) points")
